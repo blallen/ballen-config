@@ -81,15 +81,14 @@ existing executable is reported for repair rather than automatically replaced.
 T3's Cursor provider uses `cursor-agent`. The editor's `cursor` launcher serves
 extension installation and inspection instead.
 
-Claude defaults to `opus` (Opus 5.5): native 1M context now matches Fable, and
-it leads on agentic coding at lower cost. Fable remains available per-session
-via `/model fable` for the hardest, longest-running tasks. Codex defaults to
-`gpt-6-astra` with `xhigh` reasoning and the `default` service tier. Its declared
-872,000-token context budget matches the maximum advertised by the reviewed
-Codex 0.154.0 model catalog; compaction remains under Codex's model defaults.
-This is the CLI input budget for the model's 1M-class context, rather than a
-promise of one million user-input tokens. Update this limit against native
-model metadata when changing the model or CLI support.
+Claude defaults to `opus[1m]`. On Anthropic accounts this alias currently
+selects Opus 5.5 with a 1M-token context window. Fable is available per session
+via `/model fable`.
+
+Codex defaults to `gpt-6.2-sol` with `xhigh` reasoning and the `default`
+service tier. Its 872,000-token context budget matches the maximum in the
+bundled Codex 0.174.0 model catalog. Compaction follows the model defaults.
+Check the native model catalog when changing this limit or the model.
 
 `ballen-config` is the only desired-state source for coding agents. A shared,
 target-aware catalog can declare a capability for several agents, while native

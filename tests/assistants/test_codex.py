@@ -42,7 +42,7 @@ def test_overlay_is_an_exact_portable_allowlist(repo_root: Path) -> None:
     """Track exactly the portable Codex model preferences."""
     settings = load_stable_settings(repo_root / "assistants/codex/config.overlay.toml")
     assert settings.model_dump() == {
-        "model": "gpt-6-astra",
+        "model": "gpt-6.2-sol",
         "model_reasoning_effort": "xhigh",
         "service_tier": "default",
         "model_context_window": 872000,
@@ -75,7 +75,7 @@ def test_renderer_preserves_native_toml_and_changes_only_overlay(
         (repo_root / "assistants/codex/config.overlay.toml").read_bytes(), current
     ).decode()
     assert "# retain this comment" in rendered
-    assert 'model = "gpt-6-astra"' in rendered
+    assert 'model = "gpt-6.2-sol"' in rendered
     assert 'model_reasoning_effort = "xhigh"' in rendered
     assert 'service_tier = "default"' in rendered
     assert "model_context_window = 872000" in rendered

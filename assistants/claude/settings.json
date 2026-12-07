@@ -1,6 +1,6 @@
 {
   "agentPushNotifEnabled": true,
-  "model": "opus",
+  "model": "opus[1m]",
   "remoteControlAtStartup": true,
   "tui": "fullscreen"
 }
