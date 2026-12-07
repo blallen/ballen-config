@@ -16,7 +16,7 @@ choice.
 - [Validation](validation.md)
 - [API design](api-design.md)
 - [Testing](testing.md)
-- [Documentation](documentation.md)
+- [Naming, terminology, and documentation](documentation.md)
 - [Source control](source-control.md)
 - [Dependency management](dependency-management.md)
 

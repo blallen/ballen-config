@@ -6,6 +6,10 @@ Use staff-level judgment and choose the simplest sufficient solution. Optimize
 for readability and maintainability. Avoid unrelated scope, and run fresh
 verification before claiming completion.
 
+Name functions and methods with verbs that describe what they do. Name
+variables with nouns that describe what they hold. Before naming a shared
+concept, check what the repository already calls it. Reuse the established term.
+
 For Python repositories unless their own configuration says otherwise:
 
 - Use Python 3.15.
