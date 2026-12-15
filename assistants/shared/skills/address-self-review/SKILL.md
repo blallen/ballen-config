@@ -33,7 +33,7 @@ Use this skill when:
 Do not use it to:
 
 - choose an artifact by recency, glob, or directory search;
-- fix every finding or every related issue;
+- infer a finding selection from prose such as "all" or "related";
 - address Markdown findings without their valid v1 JSON;
 - repair stale, ambiguous, or identity-unavailable work;
 - perform opportunistic cleanup;
@@ -66,6 +66,10 @@ Require:
 2. either a non-empty set of `finding_ids` entries or one `finding_selector`,
    never both; and
 3. the repository containing the still-matching change.
+
+Accept optional `additional_standards` as defined by
+`discover-project-standards`. For an invocation from `address-stack-self-review`,
+also accept that caller's verified layer checkpoint described in step 9.
 
 The artifact path must normalize inside the repository and name one existing
 regular file ending in `.json` or `.md`. Derive the stem and require both
@@ -186,9 +190,9 @@ editing.
 
 ### 4. Rediscover relevant standards
 
-Invoke `discover-project-standards` once. Build its stable identity from the
-same ordered sources and repository-selected tool configuration used by the
-review.
+Invoke `discover-project-standards` once with any supplied
+`additional_standards`. Build its stable identity from the same ordered
+sources and repository-selected tool configuration used by the review.
 
 Require equality with `standards_inventory_ref`. A changed relevant source,
 new conflict, unreadable required source, or incomplete identity blocks with
@@ -279,9 +283,20 @@ addressed on source inspection alone.
 ### 9. Invoke one fresh self-review
 
 After at least one selected finding has a minimal edit with complete focused
-verification, invoke `conduct-self-review` exactly once on the complete current
-change. It writes a new ignored artifact pair using its own preflight and
-persistence rules.
+verification, invoke `conduct-self-review` exactly once. Forward the original
+`additional_standards` selection. Use the complete current change for a
+standalone invocation.
+
+For a stack layer, give `address-stack-self-review` the verified edit paths
+and tree before the fresh review. The stack caller checkpoints those edits in
+the owning layer and returns its new immutable head. Compare its head tree to
+the verified edited tree and ensure it belongs to the same layer. If either
+check or the checkpoint fails, report `fresh_review_incomplete`. Otherwise
+review the explicit range from the original pinned comparison base to the new
+head, including any earlier commits in that layer. Pass the original pair's
+parent directory as `artifact_directory`. The stack caller owns version-control
+changes. In both workflows, `conduct-self-review` writes the new pair using its
+own directory preflight and persistence rules.
 
 Do not retry the invocation, edit its output, or invoke remediation on its
 findings. If it is unavailable, incomplete, or fails to persist, record

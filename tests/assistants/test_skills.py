@@ -34,6 +34,7 @@ from ballen_config.state import BootstrapState, ManagedRecord, StateStore
 _CONTENT_PLAN_SKILL_NAMES: Final[frozenset[str]] = frozenset(
     {
         "address-self-review",
+        "address-stack-self-review",
         "conduct-self-review",
         "conduct-stack-self-review",
         "discover-project-standards",
@@ -61,6 +62,12 @@ _REVIEW_FOUNDATION_DEPENDENCIES: Final[dict[str, tuple[str, ...]]] = {
         "resolve-change-scope",
         "discover-project-standards",
         "conduct-self-review",
+    ),
+    "address-stack-self-review": (
+        "conduct-stack-self-review",
+        "address-self-review",
+        "using-github",
+        "using-jujutsu",
     ),
     "conduct-self-review": (
         "resolve-change-scope",
