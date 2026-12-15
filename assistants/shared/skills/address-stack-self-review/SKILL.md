@@ -1,87 +1,104 @@
 ---
 name: address-stack-self-review
 description: >-
-  Use when a stack review index identifies original findings to address across
-  multiple pull requests or local branches.
+  Use when a stack review index or focused recheck report identifies findings
+  to address across multiple pull requests or local branches.
 ---
 
 # Address Stack Self Review
 
 ## Overview
 
-Use one stack index to address original findings on the owning layers, from
-tip to base. Finish with a verified linear local stack.
+Use one stack index or recheck report to address findings on their owning
+layers, from tip to base. Finish with a verified linear local stack.
 
 ## When to Use
 
-Require one explicit repository-relative path to a stack index such as
-`.reviews/self-review/<timestamp>-stack-<digest-prefix>.md`. Invoking this
-skill with that index selects every original finding in its verified pairs,
-including advisories. Read the index reference bundled with
-`conduct-stack-self-review`. The index supplies report paths and ordering;
-the linked JSON supplies the findings. A stack cleanup request also
-authorizes directly required companion tests and documentation in the
-finding's owning layer.
+Require one explicit repository-relative path and route by the versioned
+heading:
+
+- `# Stack self-review v1` selects every original finding in the verified
+  pairs, including advisories. Read the index reference bundled with
+  `conduct-stack-self-review`. The linked JSON supplies the findings. A
+  stack cleanup request authorizes directly required companion tests and
+  documentation in the finding's owning layer.
+- `# Stack recheck v1` selects only the items under **Fix now**. Read the
+  [recheck report contract](references/stack-recheck-v1.md). The original
+  index supplies context and the report pins the current local ranges.
 
 Accept an optional `destination_base` when the caller authorizes a base
-update. Resolve it to one full immutable commit ID. Keep the index's original
-comparisons for finding validation and use the approved destination for the
-final local restack.
+update. Resolve it to one full immutable commit ID. Keep the artifact's
+original comparisons for finding validation and use the approved destination
+for the final local restack.
 
 ## Quick Reference
 
 | Situation | Handling |
 | --- | --- |
 | Verified original pair | Select its exact full finding IDs and delegate once per layer with findings |
+| Verified recheck report | Reproduce each selected issue and run targeted checks on its owning layer |
 | Missing, stale, or mismatched evidence | Report the affected layer and keep its evidence out of remediation |
-| Verified edits on one layer | Amend the owning change and fresh-review the full layer against its original base |
+| Verified edits on one layer | Amend the owning change and apply the verification for the selected input mode |
 | Fresh findings | Report them for a separate selection |
 | Reverse pass complete | Bring the selected layers into one local parent chain and verify every final range |
 
 ## Workflow
 
-1. Resolve the repository and verify the index and its references using the
-   index contract. Use `using-github` for PR metadata and `using-jujutsu`
-   for `.jj/` repositories. Verify unique layer mappings, order, pinned
-   branch heads and comparison bases, and exact result identities before
-   making edits. Stop on ambiguous stack membership. Record unavailable or
-   stale rows and continue with independently verified layers when safe.
-   For a canonical identity mismatch, report the affected layer and
-   mismatching fields so the caller can use `conduct-stack-self-review`'s
-   recovery path.
+1. Resolve the repository and validate the chosen artifact using its
+   contract. Use `using-jujutsu` for `.jj/` repositories. For the original
+   index, use `using-github` for PR metadata and verify unique mappings,
+   order, pinned comparisons, and exact result identities. Stop on ambiguous
+   stack membership. Record stale or unavailable rows and continue with
+   independently verified layers when safe. For a canonical identity mismatch,
+   report the affected layer and mismatching fields so the caller can use
+   `conduct-stack-self-review`'s recovery path. For a recheck report, validate
+   its digest and baseline index link. Verify the intended order, local
+   heads, and comparison bases against
+   the current local graph. A moved recheck range blocks cleanup on that
+   report. An empty **Fix now** section completes the selection without edits.
 2. Map each verified layer to its owning local branch or bookmark and its
    existing revisions. Pin the reviewed objects, the pending lower heads, and
-   the original bottom comparison base. Inspect the affected descendants and
-   their actual workspace files before rewriting. An empty workspace commit
-   can have live edits. If a rewrite would affect unrelated work, isolate the
-   selected stack in a project-visible repository with its own Jujutsu graph
-   and the same pinned objects. Preserve the existing workspace
-   registrations, refs, files, and history. The cleanup grant covers the
-   selected layers and run-owned scratch artifacts. Moving or retiring an
-   existing workspace or abandoning unrelated changes needs a separate
-   request. If isolation cannot be prepared within that scope, return the
-   blocker with the existing graph intact. Check out the exact reviewed tree
-   for each layer and recheck its branch and tree before remediation. Record
-   the checkout's actual path relative to the original project root. Verify
-   that it resolves inside that root and has the same repository identity
-   and pinned layer objects as the index.
-3. Walk the index from top to bottom. For each eligible layer with findings,
-   invoke `address-self-review` with the exact JSON path, all full finding IDs
-   from it, and the recorded `additional_standards`. Forward the inventory
-   digest when the index links a companion, and pass
-   `allow_companion_tests_and_docs` for the owning layer under the user's
-   stack cleanup grant. Use the original pinned range for reproduction.
-   `address-self-review` owns artifact, freshness, coverage, evidence, and
-   edit-authority validation. Carry its verified edit plan, dispositions,
-   review links, and any zero findings or missing coverage forward.
-4. At the verified-edit handoff from `address-self-review`, check that the
-   changed paths and resulting tree match the authorized edits. Amend the
-   owning layer with the native VCS and return the new immutable head for
-   its one full-layer fresh review. In Jujutsu, edit existing changes and
-   preserve their change IDs. A rewrite can move already processed descendants.
-   Recheck pending lower heads against their original comparisons and record
-   which processed layers need rechecking against new bases. If an edit
-   cannot be safely checkpointed within scope, report it as unverified.
+   the selected artifact's bottom comparison base. Inspect the affected
+   descendants and their actual workspace files before rewriting. An empty
+   workspace commit can have live edits. If a rewrite would affect unrelated
+   work, isolate the selected stack in a project-visible repository with its
+   own Jujutsu graph and the same pinned objects. Preserve the existing
+   workspace registrations, refs, files, and history. The cleanup grant
+   covers the selected layers and run-owned scratch artifacts. Moving or
+   retiring an existing workspace or abandoning unrelated changes needs a
+   separate request. If isolation cannot be prepared within that scope,
+   return the blocker with the existing graph intact. Check out the exact
+   reviewed tree for each layer and recheck its branch and tree before
+   remediation. Record the checkout's actual path relative to the original
+   project root. Verify that it resolves inside that root and has the same
+   repository identity and pinned layer objects as the artifact.
+3. Walk the layers tip to base. For an original index, invoke
+   `address-self-review` only for an eligible layer with findings. Supply its
+   exact JSON path, all its full finding IDs, and recorded
+   `additional_standards`. Forward the inventory digest when the index links
+   a companion, and pass `allow_companion_tests_and_docs` for the owning layer
+   under the user's stack cleanup grant. Use its pinned range and keep the
+   verified edit plan, dispositions, and review links. Record zero findings
+   or missing coverage for layers without an eligible selection. For a recheck report, use
+   `resolve-change-scope` and `discover-project-standards` on each selected
+   layer to verify its current scope and standards against the report.
+   Independently reproduce the layer's selected issues at the pinned tree.
+   Before the first edit, compare the live staged and unstaged tree, relevant
+   unignored files, and local refs to the pinned checkout again. Block edits
+   on drift, including changes left by a reproduction probe. For reproduced
+   issues, make the minimal edits on the owning layer within the listed paths
+   and run targeted verification. Preserve blocked items, missing coverage,
+   and unselected evidence in the outcome.
+4. Check that the changed paths and resulting tree match the authorized edits
+   before amending the owning layer with the native VCS. Return the new
+   immutable head to `address-self-review` for its one full-layer fresh
+   review when using an original index. For recheck cleanup, retain the
+   targeted verification evidence and repeat affected checks on the final
+   bases. In Jujutsu, edit existing changes and preserve their change IDs.
+   A rewrite can move already processed descendants. Recheck pending lower
+   heads against their pinned comparisons and record which processed layers
+   need rechecking against new bases. Report any unsafe checkpoint as
+   unverified.
 5. Finish locally on the recorded bottom base or the verified, authorized
    `destination_base` when supplied. Verify the selected revisions form one
    single-parent chain in the original PR or branch order. Where a parent
@@ -93,10 +110,11 @@ final local restack.
 6. Verify the final ancestry and branch tips, absence of in-scope conflicts,
    and each final PR or branch diff against its intended edits. Re-run the
    checks affected by new parents or conflict resolutions and the applicable
-   integration checks. Return original and final ranges, fresh review links,
-   the dispositions of the original findings, residual findings, and any
-   blockers or verification limits. If the local stack could not be safely
-   made linear or verified, report the specific blocker.
+   integration checks. Return original and final branch ranges, applicable
+   review links or targeted verification, the dispositions of selected items,
+   residual findings, and any blockers or verification limits. If the local
+   stack could not be safely made linear or verified, report the specific
+   blocker.
 7. If remediation was isolated, recheck the original primary bookmark pins,
    affected descendants, and their actual workspace files before importing.
    Move only the selected local bookmarks and verify the exact imported
@@ -158,10 +176,10 @@ the caller's independent recheck.
 
 - Run locally and inline. Use provider reads only; publishing, opening PRs,
   and rewriting remote branches require separate authorization.
-- Edit only reproduced, authorized findings on their owning layers. Keep
-  unsafe paths, invalid artifacts, and new findings outside the edit scope.
-- Use only the index's exact report pair for each layer. Preserve original
-  artifacts, user-owned work, and branches outside the selected stack.
+- Edit only reproduced, authorized findings on their owning layers. Use the
+  exact report pair for an original-index layer and the exact **Fix now**
+  selection for a recheck report. Preserve original artifacts, user-owned
+  work, and branches outside the selected stack.
 
 ## Common Mistakes
 
@@ -171,6 +189,8 @@ the caller's independent recheck.
   eligible for edits.
 - Starting with the lowest layer and changing the bases of pending reviews.
 - Fresh-reviewing only the last commit of a multi-commit layer.
+- Treating a recheck's ideas as edits or revalidating its local pins against
+  the old published heads.
 - Using a broad revision selector that brings unrelated descendants into
   the restack.
 
@@ -178,5 +198,7 @@ the caller's independent recheck.
 
 - `conduct-stack-self-review` defines the index format and writes the handoff.
 - `address-self-review` validates and remediates one indexed artifact.
+- `resolve-change-scope` and `discover-project-standards` validate a recheck
+  layer's comparison and standards.
 - `using-github` verifies the PR chain and remote identities.
 - `using-jujutsu` supplies local change and rebase semantics.

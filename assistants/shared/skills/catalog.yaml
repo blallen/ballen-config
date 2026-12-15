@@ -13,7 +13,7 @@ skills:
     source: assistants/shared/skills/address-stack-self-review
     targets: [cursor, claude-code, codex]
     profiles: [default]
-    dependencies: [conduct-stack-self-review, address-self-review, using-github, using-jujutsu]
+    dependencies: [conduct-stack-self-review, address-self-review, resolve-change-scope, discover-project-standards, using-github, using-jujutsu]
     provenance: Authored for ballen-config from the stacked PR self-review workflow.
     portability_status: reviewed-generic
 
@@ -65,6 +65,14 @@ skills:
     provenance: >-
       Authored for ballen-config under the approved review-foundation design;
       commit history records the implementation.
+    portability_status: reviewed-generic
+
+  - name: review-and-fix-stack
+    source: assistants/shared/skills/review-and-fix-stack
+    targets: [cursor, claude-code, codex]
+    profiles: [default]
+    dependencies: [conduct-stack-self-review, address-stack-self-review, resolve-change-scope, discover-project-standards]
+    provenance: Authored for ballen-config from the cross-provider stack review workflow.
     portability_status: reviewed-generic
 
   - name: review-github-pull-request
