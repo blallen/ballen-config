@@ -39,6 +39,7 @@ _CONTENT_PLAN_SKILL_NAMES: Final[frozenset[str]] = frozenset(
         "conduct-stack-self-review",
         "discover-project-standards",
         "resolve-change-scope",
+        "review-and-fix-stack",
         "review-project-quality",
         "review-project-standards",
         "review-project-tests",
@@ -66,6 +67,8 @@ _REVIEW_FOUNDATION_DEPENDENCIES: Final[dict[str, tuple[str, ...]]] = {
     "address-stack-self-review": (
         "conduct-stack-self-review",
         "address-self-review",
+        "resolve-change-scope",
+        "discover-project-standards",
         "using-github",
         "using-jujutsu",
     ),
@@ -83,6 +86,12 @@ _REVIEW_FOUNDATION_DEPENDENCIES: Final[dict[str, tuple[str, ...]]] = {
         "using-jujutsu",
     ),
     "resolve-change-scope": (),
+    "review-and-fix-stack": (
+        "conduct-stack-self-review",
+        "address-stack-self-review",
+        "resolve-change-scope",
+        "discover-project-standards",
+    ),
     "review-project-quality": (
         "resolve-change-scope",
         "discover-project-standards",
