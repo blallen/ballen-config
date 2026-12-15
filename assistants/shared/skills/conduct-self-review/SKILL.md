@@ -48,7 +48,9 @@ changes, or choose an unspecified latest artifact.
 Accept:
 
 - a scope request supported by `resolve-change-scope`; and
-- optional repository-relative `artifact_directory`.
+- an optional repository-relative `artifact_directory`; and
+- optional explicitly selected `additional_standards`, as defined by
+  `discover-project-standards`.
 
 A caller-created `ChangeScope` is not authoritative orchestration input. When
 one is supplied as context, still require a supported scope request and invoke
@@ -110,9 +112,11 @@ artifact input record but invoke no specialist.
 
 ### 3. Discover standards once
 
-Invoke `discover-project-standards` exactly once. Retain its ordered sources,
-applicable standards, selected tools, conflicts, unavailable inputs, and stable
-inventory identity.
+Invoke `discover-project-standards` exactly once with any supplied
+`additional_standards`. Retain its ordered sources, applicable standards,
+selected tools, conflicts, unavailable inputs, source provenance, and stable
+inventory identity. Return the additional source provenance to the caller
+when requested for a stack index. Keep the v1 artifact shape unchanged.
 
 Pass this same immutable inventory to every specialist. Do not rediscover
 standards per reviewer or after seeing a finding.

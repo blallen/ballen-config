@@ -20,6 +20,14 @@ skills:
       promotion.
     portability_status: reviewed-generic
 
+  - name: conduct-stack-self-review
+    source: assistants/shared/skills/conduct-stack-self-review
+    targets: [cursor, claude-code, codex]
+    profiles: [default]
+    dependencies: [conduct-self-review, using-github, using-jujutsu]
+    provenance: Authored for ballen-config from the stacked PR self-review workflow.
+    portability_status: reviewed-generic
+
   - name: discover-project-standards
     source: assistants/shared/skills/discover-project-standards
     targets: [cursor, claude-code, codex]

@@ -37,6 +37,34 @@ Do not treat another repository’s checked-in `assistants/shared/standards/` tr
 (or any personal managed-standards mirror) as an implicit standard for the
 target project unless that tree is part of the project under review.
 
+## Explicit additional standards
+
+Accept an ordered `additional_standards` selection when the caller names a
+sibling repository, a standards document, or a terminology PR. Resolve each
+source to a named repository, a full commit ID, and the selected files relative
+to that repository. For a named standards repository, use the narrative
+discovery probes and any standards index it declares. For a terminology PR,
+inspect its pinned diff and select only the instructions or terminology the
+caller asked to apply. Read the selected content at the pinned revision. Keep
+tool selection and instruction precedence with the project under review.
+
+Record unavailable sources and unresolved conflicts in the inventory. Preserve
+the local inventory identity when the selection is empty. Otherwise compute
+`standards_inventory_ref` as SHA-256 of canonical UTF-8 JSON with sorted object
+keys and compact separators. Use these fields:
+
+- `local_inventory_ref` holds the existing project inventory identity.
+- `additional_standards` holds one record per successfully resolved source
+  file, in caller source order and then repository-relative path order within
+  a source. Each record has `source` (portable repository identifier),
+  `revision` (full commit ID), `path` (repository-relative file), and
+  `content_digest` (SHA-256 of the bytes read). Return these records as
+  provenance so another invocation can resolve the same selection.
+
+An unreadable, ambiguous, or unpinned required source makes the resulting
+inventory incomplete even if a digest can be computed from the available
+inputs. Keep checkout locations and provider authentication out of provenance.
+
 ## Output Contract
 
 Return this stable logical result for downstream consumers:
