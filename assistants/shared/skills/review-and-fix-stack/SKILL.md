@@ -127,8 +127,13 @@ current session cannot take the next role, return the handoff for that role.
    with the verified ranges and all remaining decisions and checks visible.
 4. **Cleanup.** Invoke `address-stack-self-review` on the exact recheck
    report. Verify the local pins, selected item dispositions, targeted checks,
-   and resulting linear stack. Record final ranges and any unresolved work.
-   Complete the run after this cleanup round.
+   and resulting linear stack. Before carrying any original finding's
+   disposition forward, check that its evidence still applies to the
+   post-cleanup ranges. Refresh checks affected by the edits or restack. If a
+   fix no longer holds, record it as unresolved. If the remaining evidence
+   cannot establish its disposition, record it as unverified. Store this
+   final verification with the new ranges in the run note and complete the
+   cleanup round.
 
 ## Output
 
