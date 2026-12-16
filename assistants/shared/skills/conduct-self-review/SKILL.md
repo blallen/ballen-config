@@ -120,6 +120,12 @@ selected tools, conflicts, unavailable inputs, source provenance, and the
 canonical inputs and hashes for the standards inventory companion. Keep the
 v1 machine result shape unchanged.
 
+Before launching specialists, check the captured scope and standards with
+`resolve-change-scope`'s `review_identity.py scope --check` and
+`standards --check` operations. Use the full captured scope and canonical
+inventory inputs. Confirm these independently of the report hashes. A
+pair that hashes consistently can still bind to an incorrect scope.
+
 Pass this same immutable inventory to every specialist. Do not rediscover
 standards per reviewer or after seeing a finding.
 
@@ -158,6 +164,14 @@ Keep one result per specialist on the current scope, with current finding
 identities and honest coverage. Aggregate `review_evidence_reused`
 diagnostics with the prior scope and identifiers of the findings or checks
 carried forward. Preserve the prior pair.
+
+A prior pair with an incorrect identity can inform a new review only as
+historical evidence. First verify the prior files and result digests, then
+independently recover the old scope and standards inputs and compare them
+with the current inputs. When only the encoding differs, bind eligible
+findings and completed checks to the canonical scope through the owning
+specialists. Repeat checks whose inputs cannot be established. Emit a new
+pair and preserve the old files and their recorded identities.
 
 `review-project-quality` owns and normalizes one Ponytail simplicity sub-pass
 inside its common result. Do not invoke Ponytail as a fifth specialist, add a

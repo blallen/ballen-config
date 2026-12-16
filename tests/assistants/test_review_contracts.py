@@ -3,6 +3,8 @@
 import hashlib
 import json
 import re
+import subprocess
+import sys
 import unicodedata
 from collections.abc import Mapping
 from pathlib import Path, PurePosixPath
@@ -627,6 +629,97 @@ def test_change_scope_vectors_freeze_canonical_identities_and_filename_prefix(
             ]
         )
         != 1
+    )
+
+
+def _review_identities(
+    repo_root: Path, tmp_path: Path, kind: str, data: dict[str, Any], *flags: str
+) -> subprocess.CompletedProcess[str]:
+    script = (
+        repo_root
+        / "assistants/shared/skills/resolve-change-scope/scripts/review_identity.py"
+    )
+    source = tmp_path / "input.json"
+    source.write_text(json.dumps(data), encoding="utf-8")
+    return subprocess.run(
+        [sys.executable, str(script), kind, str(source), *flags],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_review_identity_cli_checks_the_scope_vector(
+    repo_root: Path, change_scope_reference_root: Path, tmp_path: Path
+) -> None:
+    """Use diff_coverage for workspace identity and coverage for scope identity."""
+    workspace, _, scope = _load_json(
+        change_scope_reference_root / "change-scope-vectors.json"
+    )["vectors"]
+    material = scope["material"]
+    observed = {
+        "contract_version": "v1",
+        "status": "partial",
+        "source": material["source"],
+        "request": {"mode": material["mode"], "selector": None},
+        "repository_identity": dict(
+            material["repository_identity"], vcs="jujutsu", code=None
+        ),
+        "comparison": material["comparison"],
+        "changes": list(reversed(workspace["material"]["changes"])),
+        "coverage": material["coverage"],
+        "reviewable_diff": {"digest": material["diff_digest"]},
+        "workspace_fingerprint": workspace["expected_sha256"],
+        "scope_identity": scope["expected_sha256"],
+    }
+    accepted = _review_identities(repo_root, tmp_path, "scope", observed, "--check")
+    assert accepted.returncode == 0, accepted.stderr
+    assert json.loads(accepted.stdout) == {
+        "scope_identity": scope["expected_sha256"],
+        "workspace_fingerprint": workspace["expected_sha256"],
+    }
+    wrong = dict(workspace["material"])
+    wrong["coverage"] = wrong.pop("diff_coverage")
+    observed["workspace_fingerprint"] = _canonical_sha256(wrong)
+    observed["scope_identity"] = _canonical_sha256(
+        dict(material, workspace_fingerprint=observed["workspace_fingerprint"])
+    )
+    rejected = _review_identities(repo_root, tmp_path, "scope", observed, "--check")
+    assert rejected.returncode != 0
+    assert "workspace_fingerprint" in rejected.stderr
+
+
+def test_review_identity_cli_preserves_standards_selection_order(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """Order files within each selected source and detect a self-consistent bad hash."""
+    data = _load_json(
+        repo_root
+        / "assistants/shared/skills/conduct-self-review/references/standards-inventory.example.json"
+    )
+    first = dict(data["additional_standards"][0], source="github.com/example/z")
+    second = dict(first, path="AGENTS.md")
+    third = dict(first, source="github.com/example/a")
+    data["additional_standards"] = [first, second, third]
+    data["standards_inventory_ref"] = _canonical_sha256(
+        {
+            "local_inventory_ref": data["local_inventory_ref"],
+            "additional_standards": data["additional_standards"],
+        }
+    )
+    rejected = _review_identities(repo_root, tmp_path, "standards", data, "--check")
+    assert rejected.returncode != 0
+    assert "additional_standards" in rejected.stderr
+    computed = _review_identities(repo_root, tmp_path, "standards", data)
+    assert computed.returncode == 0, computed.stderr
+    normalized = json.loads(computed.stdout)
+    assert normalized["additional_standards"] == [second, first, third]
+    assert normalized["standards_inventory_ref"] != data["standards_inventory_ref"]
+    assert (
+        _review_identities(
+            repo_root, tmp_path, "standards", normalized, "--check"
+        ).returncode
+        == 0
     )
 
 

@@ -222,6 +222,14 @@ Build:
 - workspace fingerprint from the captured comparison and content state; and
 - one scope identity from the complete semantic contract material.
 
+Use `python3 scripts/review_identity.py scope <capture.json>` from this
+skill, or its exact staged copy, to calculate both hashes from the captured
+scope with its full change inventory. Merge the output into the scope and
+run the same command with `--check` before handing it off. The calculator
+uses `diff_coverage` for the fingerprint and `coverage` for the scope ID.
+It does not resolve refs, check the source files, or prove freshness. Keep
+v1 repository and capture validation in this workflow.
+
 Exclude timestamps, absolute paths, raw remote URLs, diagnostic detail,
 command-output ordering, and other ephemeral evidence from identity material.
 Never substitute a local checkout path for unavailable repository identity.

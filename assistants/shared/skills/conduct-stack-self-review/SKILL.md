@@ -83,6 +83,20 @@ default output directory is `.reviews/self-review/`.
    and link verified rows to review pairs for their current pins. Return a
    clickable link and the repository-relative path for `address-stack-self-review`.
 
+## Recover an identity mismatch
+
+Determine whether the comparison or standards inputs changed, or whether
+the same inputs were encoded incorrectly. Use the staged identity calculator
+and independently captured evidence for that comparison. If the only defect
+is serialization or source ordering, treat the original pair as historical
+evidence and use `conduct-self-review`'s revalidation path for the affected
+layer. Require the exact endpoints, patch, file digests, standards contents,
+and applicable check inputs for any evidence carried forward. Write new
+canonically bound pairs and a new index. Preserve the earlier artifacts.
+Refresh affected or uncertain evidence and retain verified layers whose
+inputs still match. Only a canonically verified current pair can authorize
+remediation.
+
 ## Boundaries
 
 - Run the component reviews inline. Use read-only forge access and preserve

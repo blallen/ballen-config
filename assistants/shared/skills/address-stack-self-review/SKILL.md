@@ -41,15 +41,22 @@ finding's owning layer.
    branch heads and comparison bases, and exact result identities before
    making edits. Stop on ambiguous stack membership. Record unavailable or
    stale rows and continue with independently verified layers when safe.
+   For a canonical identity mismatch, report the affected layer and
+   mismatching fields so the caller can use `conduct-stack-self-review`'s
+   recovery path.
 2. Map each verified layer to its owning local branch or bookmark and its
    existing revisions. Pin the reviewed objects, the pending lower heads, and
    the original bottom comparison base. Inspect the affected descendants and
    their actual workspace files before rewriting. An empty workspace commit
    can have live edits. If a rewrite would affect unrelated work, isolate the
    selected stack in a project-visible repository with its own Jujutsu graph
-   and the same pinned objects. Preserve the existing workspaces and refs.
-   Check out the exact reviewed tree for each layer and recheck its branch and
-   tree before remediation.
+   and the same pinned objects. Preserve the existing workspace
+   registrations, refs, files, and history. The cleanup grant covers the
+   selected layers and run-owned scratch artifacts. Moving or retiring an
+   existing workspace or abandoning unrelated changes needs a separate
+   request. If isolation cannot be prepared within that scope, return the
+   blocker with the existing graph intact. Check out the exact reviewed tree
+   for each layer and recheck its branch and tree before remediation.
 3. Walk the index from top to bottom. For each eligible layer with findings,
    invoke `address-self-review` with the exact JSON path, all full finding IDs
    from it, and the recorded `additional_standards`. Forward the inventory

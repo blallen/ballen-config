@@ -49,9 +49,12 @@ Return `local_inventory` with these three fields:
   as the local source records. Include the files that determine the selected
   tool and invocation.
 
-Compute each `content_digest` from the pinned file bytes. Hash the inventory
-as `local_inventory_ref` using SHA-256 of canonical UTF-8 JSON with sorted
-keys, compact separators, and NFC-normalized Unicode emitted directly.
+Compute each `content_digest` from the pinned file bytes. Run
+`python3 <resolve-change-scope>/scripts/review_identity.py standards <inventory.json>`
+with the observed `local_inventory` and `additional_standards`. Use its
+ordered inputs and computed references. `--check` verifies a recorded
+inventory, including its ordering. Hashes depend on the source bytes and the
+ordered inputs, so a self-consistent digest alone cannot validate either.
 Record unresolved precedence, conflicts, and unavailable sources in the
 inventory's diagnostics and coverage.
 
@@ -74,7 +77,7 @@ keys and compact separators. Use these fields:
 - `local_inventory_ref` holds the local inventory digest defined above.
 - `additional_standards` holds one record per successfully resolved source
   file, in caller source order and then repository-relative path order within
-  a source. Each record has `source` (portable repository identifier),
+  each source and revision. Each record has `source` (portable repository identifier),
   `revision` (full commit ID), `path` (repository-relative file), and
   `content_digest` (SHA-256 of the bytes read). Return these records as
   provenance so another invocation can resolve the same selection.

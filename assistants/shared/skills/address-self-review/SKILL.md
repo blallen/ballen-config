@@ -143,6 +143,12 @@ Invoke `resolve-change-scope` once for the artifact's immutable explicit
 comparison. Do not trust movable bookmark names or the current working-copy
 change ID as endpoint identity.
 
+Use the same staged or installed `review_identity.py` calculator as review
+to derive the exact identities from the captured scope and validate the
+inventory. Compare the calculated identities with the artifact rather than
+recreating the hash material in a separate fixer script. Keep the gate on
+the live checkout and immutable comparison.
+
 Independently resolve the current repository identity. Both persisted and
 current identities must be `complete`, path-free, and equal. An unavailable
 identity blocks with `repository_identity_unavailable`; unequal identities
