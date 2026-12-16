@@ -79,7 +79,10 @@ for the final local restack.
    a companion, and pass `allow_companion_tests_and_docs` for the owning layer
    under the user's stack cleanup grant. Use its pinned range and keep the
    verified edit plan, dispositions, and review links. Record zero findings
-   or missing coverage for layers without an eligible selection. For a recheck report, use
+   or missing coverage for layers without an eligible selection. For a
+   recheck report, record any selected item requiring an author decision
+   as blocked and continue with the remaining selection. If no items remain,
+   report the decisions and verified local ranges without editing. Use
    `resolve-change-scope` and `discover-project-standards` on each selected
    layer to verify its current scope and standards against the report.
    Independently reproduce the layer's selected issues at the pinned tree.
