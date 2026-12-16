@@ -41,10 +41,10 @@ Identify the repository root shared by the stages and use the existing
 artifact-directory preflight. Save one `# Stack review run v1` Markdown note
 in that ignored directory as `<UTC-timestamp>-stack-run.md`. Create it
 exclusively. Store the repository identity, original range and review
-options, chosen roles and models, stage status, verified local ranges, and
-exact artifact paths. Use repository-relative links within the review
-directory. Keep provider authentication and machine-specific checkout paths
-out of the note.
+options, chosen roles and models, worker access results, stage status,
+original local refs, verified final ranges, and exact artifact paths. Use
+repository-relative links within the review directory. Keep provider
+authentication and machine-specific checkout paths out of the note.
 
 On resume, validate the note's path, repository identity, and stage records.
 The note routes the workflow. Validate referenced artifacts and compare the
@@ -85,6 +85,16 @@ refs. Follow the active task's continuation signal and verify its result
 before starting the next task. If a requested provider is unavailable, report
 the role and provider and retain the handoff for resumption.
 
+Before dispatch, stage the required skill references, digest-linked evidence,
+and explicitly selected standards at their pinned revisions in the project's
+verified ignored run directory. Check the staged standards against their
+recorded digests. The worker's first action is to prove it can read those
+inputs from its actual workspace and create output in the approved directory.
+Start the stage's checks after this probe passes. If access fails, return the
+specific path and operation to the coordinator for the same run to resume.
+The review and recheck write scope is the run's reports and verification
+outputs. Give a fixer access to its authorized owning layers as well.
+
 In a standalone session without T3 delegation, run one stage when the
 session matches its selected role's provider and any explicit model choice.
 Return the same handoff path and name the next role and provider. If the
@@ -94,21 +104,27 @@ current session cannot take the next role, return the handoff for that role.
    and review options. Verify its index and exact layer pins before handing
    it to the fixer. Preserve incomplete evidence and other limitations.
 2. **Fix.** Invoke `address-stack-self-review` on that exact index. Record
-   the result map with the verified local base and head for each layer and
-   the disposition of the original findings. Advance once the local stack
-   and its lineage verify. A failed or interrupted restack leaves recheck
-   blocked pending a verified local range map.
+   the pre-fix refs and the result map with each final local base and head,
+   owning-layer disposition, and amendment checkpoint check. Carry forward
+   the fixer workspace and whether the verified heads were imported into
+   the primary graph. If import is blocked, keep the project-visible isolated
+   checkout available and record its path, exact pins, and the blocker.
+   Advance to recheck using the checkout whose local stack and lineage
+   verified. An interrupted or unverified restack leaves recheck blocked.
 3. **Recheck.** Use the original index as baseline evidence and the fix
    result's local ranges as the review scope. Carry the PR identifiers for
    ownership. Use `resolve-change-scope` and `discover-project-standards` to
-   validate the final comparison and standards. Compare corresponding
-   original and restacked patches, read the follow-up edits and affected
-   callers, and check whether fixes survive in higher layers. Rerun the
-   relevant tests, probes, or replays. Record original finding dispositions,
-   new issues, ideas, and verification limits. Write the compact Markdown
-   report using the recheck contract bundled with `address-stack-self-review`.
-   Select the evidence-backed cleanup items in **Fix now**. An empty selection
-   completes the run at the verified local ranges from the fix stage.
+   validate the final comparison and standards. Validate the linked inventory
+   evidence and recompute standards for each final layer. Treat amendment
+   checks as checkpoint evidence. Compare corresponding original and restacked
+   patches, read the follow-up edits and affected callers, and check whether
+   fixes survive in higher layers. Rerun relevant tests, probes, or replays.
+   Give each original finding its disposition at the final pins. Write the
+   compact Markdown report using the recheck contract bundled with
+   `address-stack-self-review`. Include evidence-backed cleanup items in
+   **Fix now** and choices that need the user's judgment under
+   **Author decisions**. An empty cleanup selection completes the local run
+   with the verified ranges and all remaining decisions and checks visible.
 4. **Cleanup.** Invoke `address-stack-self-review` on the exact recheck
    report. Verify the local pins, selected item dispositions, targeted checks,
    and resulting linear stack. Record final ranges and any unresolved work.
@@ -117,9 +133,11 @@ current session cannot take the next role, return the handoff for that role.
 ## Output
 
 Return the run handoff path, original index, and recheck report once available.
-Summarize the final branch ranges and verification, unresolved findings and
-limitations, and any stage blocked or interrupted. In manual mode, identify
-the next provider alongside the resume path.
+Summarize the final branch ranges and checkout, original and cleanup finding
+dispositions, and whether the primary graph has the verified heads. Report
+the author decisions and outstanding tests, data checks, or hosted changes
+before publication. In manual mode, identify the next provider alongside
+the resume path.
 
 ## Boundaries
 
