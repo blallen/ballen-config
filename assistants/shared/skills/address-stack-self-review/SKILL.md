@@ -89,8 +89,11 @@ for the final local restack.
    Before the first edit, compare the live staged and unstaged tree, relevant
    unignored files, and local refs to the pinned checkout again. Block edits
    on drift, including changes left by a reproduction probe. For reproduced
-   issues, make the minimal edits on the owning layer within the listed paths
-   and run targeted verification. Preserve blocked items, missing coverage,
+   issues, make the minimal edits on the owning layer and run targeted
+   verification. Use the listed paths and, when the user's stack cleanup
+   grant applies, companion tests and docs verified under the same conditions
+   defined by `address-self-review`. Record each necessary companion path
+   and its reason before editing. Preserve blocked items, missing coverage,
    and unselected evidence in the outcome.
 4. Check that the changed paths and resulting tree match the authorized edits
    before amending the owning layer with the native VCS. Return the new
