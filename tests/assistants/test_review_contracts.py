@@ -801,6 +801,7 @@ def test_remediation_vectors_freeze_validation_and_authority_boundaries(
         "baseline",
         "vectors",
         "supplemental_vectors",
+        "companion_vectors",
     }
     assert fixture["contract_version"] == "v1"
     assert fixture["canonicalization"] == {
@@ -1192,6 +1193,43 @@ def test_remediation_vectors_freeze_validation_and_authority_boundaries(
     assert not {key.casefold() for key, _ in _walk_key_values(fixture)}.intersection(
         _PROHIBITED_KEY_TERMS
     )
+
+
+def test_remediation_companion_vectors_keep_the_review_scope_fixed(
+    repo_root: Path,
+) -> None:
+    """Validate companion edit authority independently of finding scope."""
+    fixture = _load_json(
+        repo_root
+        / "assistants/shared/skills/address-self-review/references/remediation-vectors.json"
+    )["companion_vectors"]
+    baseline = fixture["baseline"]
+    reviewed = baseline["reviewed_paths"]
+    assert reviewed == [baseline["finding_path"]]
+    cases = fixture["cases"]
+    assert {case["name"] for case in cases} == {
+        "required_stack_test",
+        "required_documentation",
+        "new_companion_test",
+        "explicit_standalone",
+        "standalone_without_grant",
+        "unrelated_test",
+        "production_helper",
+        "generated_documentation",
+        "other_layer",
+    }
+    for case in cases:
+        candidate = {**baseline["companion"], **case.get("companion", {})}
+        _assert_repository_relative_path(candidate["path"])
+        assert candidate["path"] not in reviewed
+        granted = (
+            case.get("authority", "stack_cleanup")
+            in {"stack_cleanup", "explicit_companions"}
+            and candidate["directly_required"]
+            and candidate["kind"] in {"test", "documentation"}
+            and candidate["layer"] == baseline["owning_layer"]
+        )
+        assert case["expected"] == ("proceed" if granted else "block"), case["name"]
 
 
 def test_review_result_vectors_freeze_finding_identity(

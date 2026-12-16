@@ -141,6 +141,13 @@ rejects a selector as ambiguous before it can enumerate matching revisions.
 Do not choose the first record. Diff the two resolved immutable endpoints, not
 their original names.
 
+For comparisons of immutable commit IDs, read commit objects directly and
+avoid snapshotting a different live workspace. When validating remediation
+readiness, inspect the actual owning checkout against the pinned target.
+An empty Jujutsu working-copy commit alone cannot establish clean files on
+disk. Keep the live checkout evidence and any approved companion edit paths
+outside the immutable reviewed comparison.
+
 ### 5. Validate supplied scope
 
 Normalize every supplied path to NFC repository-relative POSIX form. Reject

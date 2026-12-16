@@ -19,7 +19,9 @@ Require one explicit repository-relative path to a stack index such as
 skill with that index selects every original finding in its verified pairs,
 including advisories. Read the index reference bundled with
 `conduct-stack-self-review`. The index supplies report paths and ordering;
-the linked JSON supplies the findings.
+the linked JSON supplies the findings. A stack cleanup request also
+authorizes directly required companion tests and documentation in the
+finding's owning layer.
 
 ## Quick Reference
 
@@ -41,18 +43,22 @@ the linked JSON supplies the findings.
    stale rows and continue with independently verified layers when safe.
 2. Map each verified layer to its owning local branch or bookmark and its
    existing revisions. Pin the reviewed objects, the pending lower heads, and
-   the original bottom comparison base. Check that the working state and
-   any automatic descendant rewrites are confined to the selected stack.
-   Preserve unrelated changes and check out the exact reviewed tree for each
-   layer. Recheck its branch and tree before giving it to remediation.
+   the original bottom comparison base. Inspect the affected descendants and
+   their actual workspace files before rewriting. An empty workspace commit
+   can have live edits. If a rewrite would affect unrelated work, isolate the
+   selected stack in a project-visible repository with its own Jujutsu graph
+   and the same pinned objects. Preserve the existing workspaces and refs.
+   Check out the exact reviewed tree for each layer and recheck its branch and
+   tree before remediation.
 3. Walk the index from top to bottom. For each eligible layer with findings,
    invoke `address-self-review` with the exact JSON path, all full finding IDs
-   from it, and the recorded `additional_standards`. Forward
-   `standards_inventory_digest` when the index links a companion. Use the
-   original pinned range for evidence reproduction. `address-self-review` owns every
-   artifact, freshness, coverage, evidence, and edit-authority gate. Preserve
-   its statuses and review links. Record zero findings or missing coverage
-   for a layer where the applicable evidence supports that outcome.
+   from it, and the recorded `additional_standards`. Forward the inventory
+   digest when the index links a companion, and pass
+   `allow_companion_tests_and_docs` for the owning layer under the user's
+   stack cleanup grant. Use the original pinned range for reproduction.
+   `address-self-review` owns artifact, freshness, coverage, evidence, and
+   edit-authority validation. Carry its verified edit plan, dispositions,
+   review links, and any zero findings or missing coverage forward.
 4. At the verified-edit handoff from `address-self-review`, check that the
    changed paths and resulting tree match the authorized edits. Amend the
    owning layer with the native VCS and return the new immutable head for
@@ -75,6 +81,12 @@ the linked JSON supplies the findings.
    the dispositions of the original findings, residual findings, and any
    blockers or verification limits. If the local stack could not be safely
    made linear or verified, report the specific blocker.
+7. If remediation was isolated, return the verified local heads to the
+   primary graph after rechecking the original bookmark pins and the current
+   effects on other workspaces. Move only the selected local bookmarks and
+   verify the exact imported heads, parent chain, and affected checkout
+   state. If an intervening change blocks this handoff, retain the isolated
+   checkout and report its path, final ranges, and the blocker.
 
 ## Boundaries
 

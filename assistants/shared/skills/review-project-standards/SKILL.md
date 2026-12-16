@@ -128,6 +128,10 @@ specialist reports a similar location.
 
 ### 6. Normalize the common result
 
+When fixing a standards finding directly requires a companion test or
+documentation change, suggest its exact repository-relative path when the
+owning layer is known. Explain which part of the finding requires that file.
+
 Return exactly one v1 review-result envelope for
 `review-project-standards`. Use stable finding IDs from the shared contract and
 preserve canonical ordering.

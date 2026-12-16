@@ -1,5 +1,49 @@
 {
   "contract_version": "v1",
+  "companion_vectors": {
+    "baseline": {
+      "finding_path": "src/allocator.py",
+      "reviewed_paths": ["src/allocator.py"],
+      "owning_layer": "allocation",
+      "companion": {
+        "path": "tests/test_allocator.py",
+        "kind": "test",
+        "layer": "allocation",
+        "directly_required": true
+      }
+    },
+    "cases": [
+      {"name": "required_stack_test", "expected": "proceed"},
+      {
+        "name": "required_documentation",
+        "companion": {"path": "docs/allocation.md", "kind": "documentation"},
+        "expected": "proceed"
+      },
+      {
+        "name": "new_companion_test",
+        "companion": {"path": "tests/test_allocation_regression.py"},
+        "expected": "proceed"
+      },
+      {"name": "explicit_standalone", "authority": "explicit_companions", "expected": "proceed"},
+      {"name": "standalone_without_grant", "authority": "finding_only", "expected": "block"},
+      {
+        "name": "unrelated_test",
+        "companion": {"path": "tests/test_reporting.py", "directly_required": false},
+        "expected": "block"
+      },
+      {
+        "name": "production_helper",
+        "companion": {"path": "src/shared.py", "kind": "production"},
+        "expected": "block"
+      },
+      {
+        "name": "generated_documentation",
+        "companion": {"path": "docs/generated.html", "kind": "generated"},
+        "expected": "block"
+      },
+      {"name": "other_layer", "companion": {"layer": "reporting"}, "expected": "block"}
+    ]
+  },
   "canonicalization": {
     "encoding": "utf-8",
     "ensure_ascii": false,
