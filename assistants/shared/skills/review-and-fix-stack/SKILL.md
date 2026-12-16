@@ -77,23 +77,38 @@ providers and optional models. The session that invoked the skill coordinates
 fresh child tasks in sequence. Use the native child tool for same-provider
 work where supported and T3 `delegate_task` in asynchronous mode for
 cross-provider work. Give each child its role, exact inputs, verification
-goal, and permitted scope.
+goal, and permitted scope. Take pins from the verified run artifacts rather
+than transcribing them into a second source of truth. Use the host's declared
+`delegate_task` arguments. Checkout selection for a delegated task uses
+`isolation` where available. `workspaceStrategy` belongs to top-level
+thread launch.
 Each child performs the assigned stage inline and returns its result to the
-coordinator. The coordinator owns the shared note and stage transitions.
+coordinator. A blocked child returns its diagnostic, evidence, and edit state
+through its task result. The coordinator alone uses thread-control tools and
+owns the shared note and stage transitions.
 Keep the review and recheck read-only with respect to tracked files and
 refs. Follow the active task's continuation signal and verify its result
 before starting the next task. If a requested provider is unavailable, report
 the role and provider and retain the handoff for resumption.
 
-Before dispatch, stage the required skill references, digest-linked evidence,
-and explicitly selected standards at their pinned revisions in the project's
-verified ignored run directory. Check the staged standards against their
-recorded digests. The worker's first action is to prove it can read those
+Before dispatch, stage the required skill references, `review_identity.py`,
+digest-linked evidence, and explicitly selected standards at their pinned
+revisions in the project's verified ignored run directory. Check the staged
+standards against their recorded digests. The worker's first action is to prove it can read those
 inputs from its actual workspace and create output in the approved directory.
 Start the stage's checks after this probe passes. If access fails, return the
 specific path and operation to the coordinator for the same run to resume.
 The review and recheck write scope is the run's reports and verification
-outputs. Give a fixer access to its authorized owning layers as well.
+outputs. Record observations there. Provider memory and session files are
+outside the stage. Give a fixer access to its authorized owning layers and
+run-owned scratch artifacts. Existing workspace registrations, unrelated
+refs, and their history are outside the fix grant.
+
+Record workspace observations from the worker's live checks. The presence
+or absence of a local environment such as `.venv` in an earlier note does
+not establish scope. Correct discrepancies in the handoff and verify the
+actual configured checks. Treat tooling changes as invalidating only the
+check evidence that used them.
 
 In a standalone session without T3 delegation, run one stage when the
 session matches its selected role's provider and any explicit model choice.
@@ -101,11 +116,16 @@ Return the same handoff path and name the next role and provider. If the
 current session cannot take the next role, return the handoff for that role.
 
 1. **Review.** Invoke `conduct-stack-self-review` with the requested stack
-   and review options. Verify its index and exact layer pins before handing
-   it to the fixer. Preserve incomplete evidence and other limitations.
+   and review options. Before dispatching the fixer, independently verify
+   scope and standards identities from the pinned inputs with the staged
+   calculator. Verify the index and current layer pins. For a serialization
+   or ordering mismatch, use `conduct-stack-self-review`'s recovery path for
+   the affected layers. Preserve incomplete evidence and other limitations.
 2. **Fix.** Invoke `address-stack-self-review` on that exact index. Record
    the pre-fix refs and the result map with each final local base and head,
-   owning-layer disposition, and amendment checkpoint check. Carry forward
+   owning-layer disposition, and amendment checkpoint check. Verify the
+   effect of the worker's operations on existing workspace registrations
+   and unrelated refs before accepting the result. Carry forward
    the fixer workspace and whether the verified heads were imported into
    the primary graph. If import is blocked, keep the project-visible isolated
    checkout available and record its path, exact pins, and the blocker.
