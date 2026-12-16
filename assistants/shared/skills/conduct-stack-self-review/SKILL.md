@@ -55,7 +55,9 @@ output directory is `.reviews/self-review/`.
    dedicated native checkout that can present each pinned layer in turn and
    keep the output directory there for the handoff. Preserve user changes and
    existing branch tips. Let the single-layer skill determine findings and
-   coverage. Retain its exact artifact pair and provenance for each layer.
+   coverage. Retain its exact artifact pair and provenance for each layer,
+   including the verified standards companion basename and full file digest
+   when available.
 4. Recheck the selected refs and recorded comparisons before writing the
    index. A retargeted PR, moved reviewed head, or changed effective base
    makes the affected record stale. Preserve the original provider refs,

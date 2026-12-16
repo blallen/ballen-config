@@ -1343,6 +1343,82 @@ def test_ponytail_quality_contract_is_bounded_and_canonical(
     assert "ponytail-review" not in _SELF_REVIEWER_NAMES
 
 
+def test_standards_inventory_reconstructs_the_reference_and_binds_the_review(
+    repo_root: Path,
+) -> None:
+    """Check the standards evidence that crosses review and remediation stages."""
+    directory = repo_root / "assistants/shared/skills/conduct-self-review/references"
+    sidecar = _load_json(directory / "standards-inventory.example.json")
+    assert sidecar["contract_version"] == "v1"
+    assert set(sidecar) == {
+        "contract_version",
+        "result_id",
+        "scope_identity",
+        "local_inventory",
+        "local_inventory_ref",
+        "additional_standards",
+        "standards_inventory_ref",
+    }
+    local = sidecar["local_inventory"]
+    assert set(local) == {"instruction_sources", "standards_sources", "selected_tools"}
+    local_sources = local["instruction_sources"] + local["standards_sources"]
+    for tool in local["selected_tools"]:
+        assert tool["name"] and set(tool) == {"name", "config_sources"}
+        local_sources.extend(tool["config_sources"])
+    for source in local_sources:
+        assert set(source) == {"path", "content_digest"}
+        _assert_repository_relative_path(source["path"])
+        _assert_sha256(source["content_digest"])
+
+    additional = sidecar["additional_standards"]
+    assert additional
+    for source in additional:
+        assert set(source) == {"source", "revision", "path", "content_digest"}
+        _assert_repository_relative_path(source["path"])
+        _assert_sha256(source["content_digest"])
+
+    review = _load_json(directory / "self-review-result.example.json")
+    assert set(review) == _SELF_REVIEW_RESULT_TOP_LEVEL_KEYS
+    assert "local_inventory_ref" not in review
+    reviewed_scope = {"scope_identity": sidecar["scope_identity"]}
+    reviewed_result = {"result_id": sidecar["result_id"], "scope": reviewed_scope}
+    for field in ("result_id", "scope_identity", "standards_inventory_ref"):
+        _assert_sha256(sidecar[field])
+
+    def matches_result(inventory: dict[str, Any], result: dict[str, Any]) -> bool:
+        """Evaluate the documented sidecar bindings for these examples."""
+        local_ref = _canonical_sha256(inventory["local_inventory"])
+        combined_ref = _canonical_sha256(
+            {
+                "local_inventory_ref": local_ref,
+                "additional_standards": inventory["additional_standards"],
+            }
+        )
+        return (
+            inventory["result_id"] == result["result_id"]
+            and inventory["scope_identity"] == result["scope"]["scope_identity"]
+            and inventory["local_inventory_ref"] == local_ref
+            and inventory["standards_inventory_ref"] == combined_ref
+            and result["standards_inventory_ref"] == combined_ref
+        )
+
+    reviewed_result["standards_inventory_ref"] = sidecar["standards_inventory_ref"]
+    assert matches_result(sidecar, reviewed_result)
+    assert not matches_result(sidecar, dict(reviewed_result, result_id="0" * 64))
+    changed_inputs = dict(
+        local, instruction_sources=[{"path": "AGENTS.md", "content_digest": "0" * 64}]
+    )
+    assert not matches_result(
+        dict(sidecar, local_inventory=changed_inputs), reviewed_result
+    )
+    assert (
+        _canonical_sha256({"additional_standards": additional})
+        != sidecar["standards_inventory_ref"]
+    )
+    for value in _walk_strings(sidecar):
+        _assert_portable_string(value)
+
+
 def test_self_review_artifact_example_is_portable_and_internally_consistent(
     self_review_example_path: Path,
 ) -> None:

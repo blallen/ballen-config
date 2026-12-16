@@ -25,6 +25,7 @@ numbered from 1 in tip-to-base order. Use the fields below in each section.
 | `Verdict` | Artifact's exact verdict, or `unavailable` when no pair exists |
 | `Standards` | Full `standards_inventory_ref`, or `unavailable` when no inventory was established |
 | `Additional standards` | Ordered source provenance records (`source`, `revision`, `path`, `content_digest`) from discovery, or `[]` |
+| `Standards inventory` | Optional same-directory `<stem>-standards.json` link and its full SHA-256 file digest |
 | `Result` | Exact full `result_id` of the linked JSON, or `unavailable` |
 | `Reports` | Markdown and JSON links using the same-directory pair's exact basenames, or `unavailable` |
 | `Limitation` | Recorded coverage limits or an explicit reason for a stale or unavailable row, otherwise `none` |
@@ -64,9 +65,12 @@ comparison revalidates. Record the observed advance.
 
 Require unique layer and branch mappings. Validate containment and untracked
 ignored status for both files of each pair. Resolve report links only as
-same-directory basenames and require the existing pair contract. Use the JSON
-artifact to validate repository and comparison identity, standards identity,
-verdict, result and finding digests, and the exact selected finding IDs.
+same-directory basenames and require the existing pair contract. Apply those
+checks to an indexed standards inventory companion, verify its file digest,
+and verify its bindings and canonical inputs against the referenced review.
+Use the JSON artifact to validate repository and comparison identity,
+standards identity, verdict, result and finding digests, and the exact
+selected finding IDs. Earlier indexes can omit `Standards inventory`.
 
 An inconsistent or ambiguous layer mapping blocks edits based on it. Stale or
 unavailable rows provide diagnostics without edit authority. A verified row

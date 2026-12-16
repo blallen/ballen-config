@@ -1,0 +1,40 @@
+{
+  "contract_version": "v1",
+  "result_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "scope_identity": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "local_inventory": {
+    "instruction_sources": [
+      {
+        "path": "AGENTS.md",
+        "content_digest": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    ],
+    "standards_sources": [
+      {
+        "path": "docs/engineering.md",
+        "content_digest": "2222222222222222222222222222222222222222222222222222222222222222"
+      }
+    ],
+    "selected_tools": [
+      {
+        "name": "pytest",
+        "config_sources": [
+          {
+            "path": "pyproject.toml",
+            "content_digest": "3333333333333333333333333333333333333333333333333333333333333333"
+          }
+        ]
+      }
+    ]
+  },
+  "local_inventory_ref": "19a50de8c07d71a7d71385e661ee9a0907da89e8eb42ec15472dbed170014aba",
+  "additional_standards": [
+    {
+      "source": "github.com/example/standards",
+      "revision": "4444444444444444444444444444444444444444",
+      "path": "docs/testing.md",
+      "content_digest": "5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  ],
+  "standards_inventory_ref": "934e8030e93eb6491e465fadaf37422ede32150e1ef5d12933864f4cf2cd6f55"
+}

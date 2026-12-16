@@ -47,8 +47,9 @@ the linked JSON supplies the findings.
    layer. Recheck its branch and tree before giving it to remediation.
 3. Walk the index from top to bottom. For each eligible layer with findings,
    invoke `address-self-review` with the exact JSON path, all full finding IDs
-   from it, and the recorded `additional_standards`. Use the original pinned
-   range for evidence reproduction. `address-self-review` owns every
+   from it, and the recorded `additional_standards`. Forward
+   `standards_inventory_digest` when the index links a companion. Use the
+   original pinned range for evidence reproduction. `address-self-review` owns every
    artifact, freshness, coverage, evidence, and edit-authority gate. Preserve
    its statuses and review links. Record zero findings or missing coverage
    for a layer where the applicable evidence supports that outcome.

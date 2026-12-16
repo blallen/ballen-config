@@ -69,7 +69,8 @@ Require:
 
 Accept optional `additional_standards` as defined by
 `discover-project-standards`. For an invocation from `address-stack-self-review`,
-also accept that caller's verified layer checkpoint described in step 9.
+also accept that caller's verified layer checkpoint described in step 9 and
+`standards_inventory_digest` when the index links a standards companion.
 
 The artifact path must normalize inside the repository and name one existing
 regular file ending in `.json` or `.md`. Derive the stem and require both
@@ -79,7 +80,8 @@ every containment check to both files, including the derived sibling: reject
 absolute paths, `..` traversal, symlinks escaping the repository,
 directories, globs, other extensions, and implicit "latest" selection. The
 pair may be ignored and untracked; never require or cause it to be tracked.
-Read and validate only the JSON file.
+Use the JSON for review evidence. A standards companion link in the Markdown
+can identify a required file and its expected digest.
 
 Each `finding_ids` entry is a full finding ID or a prefix of at least 12
 lowercase hexadecimal characters, as the Markdown renders it. Every entry must
@@ -190,9 +192,20 @@ editing.
 
 ### 4. Rediscover relevant standards
 
-Invoke `discover-project-standards` once with any supplied
-`additional_standards`. Build its stable identity from the same ordered
-sources and repository-selected tool configuration used by the review.
+For a companion linked by the index or Markdown, require the exact
+same-directory `<stem>-standards.json` and verify its full file digest. For a
+standalone pair, look for that same basename and validate it when present.
+Apply the review
+artifact contract's containment and digest checks, and validate its bindings
+against the JSON result. Recompute both references from the companion's
+canonical inputs. Ignore unrelated inventories in the directory.
+
+Invoke `discover-project-standards` once with the pinned
+`additional_standards`. Reproduce the local source and tool configuration
+digests against the reviewed checkout. Require the resulting inventory to
+agree with the bound companion when supplied. A legacy pair proceeds through
+the existing identity comparison using the available evidence. Identify any
+missing inputs that prevent successful reproduction.
 
 Require equality with `standards_inventory_ref`. A changed relevant source,
 new conflict, unreadable required source, or incomplete identity blocks with

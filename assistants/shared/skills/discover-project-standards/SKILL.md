@@ -37,6 +37,24 @@ Do not treat another repository’s checked-in `assistants/shared/standards/` tr
 (or any personal managed-standards mirror) as an implicit standard for the
 target project unless that tree is part of the project under review.
 
+## Inventory identity
+
+Return `local_inventory` with these three fields:
+
+- `instruction_sources` and `standards_sources` contain records with
+  repository-relative `path` and `content_digest`. Retain precedence order,
+  using path order within sources of equal precedence.
+- `selected_tools` contains records ordered by `name`. Each record has its
+  `name` and `config_sources`, an array ordered by path with the same fields
+  as the local source records. Include the files that determine the selected
+  tool and invocation.
+
+Compute each `content_digest` from the pinned file bytes. Hash the inventory
+as `local_inventory_ref` using SHA-256 of canonical UTF-8 JSON with sorted
+keys, compact separators, and NFC-normalized Unicode emitted directly.
+Record unresolved precedence, conflicts, and unavailable sources in the
+inventory's diagnostics and coverage.
+
 ## Explicit additional standards
 
 Accept an ordered `additional_standards` selection when the caller names a
@@ -53,7 +71,7 @@ the local inventory identity when the selection is empty. Otherwise compute
 `standards_inventory_ref` as SHA-256 of canonical UTF-8 JSON with sorted object
 keys and compact separators. Use these fields:
 
-- `local_inventory_ref` holds the existing project inventory identity.
+- `local_inventory_ref` holds the local inventory digest defined above.
 - `additional_standards` holds one record per successfully resolved source
   file, in caller source order and then repository-relative path order within
   a source. Each record has `source` (portable repository identifier),
@@ -63,7 +81,9 @@ keys and compact separators. Use these fields:
 
 An unreadable, ambiguous, or unpinned required source makes the resulting
 inventory incomplete even if a digest can be computed from the available
-inputs. Keep checkout locations and provider authentication out of provenance.
+inputs. Return `local_inventory`, `local_inventory_ref`, the ordered
+`additional_standards` records, and `standards_inventory_ref` together.
+Keep checkout locations and provider authentication out of provenance.
 
 ## Output Contract
 

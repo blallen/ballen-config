@@ -114,9 +114,9 @@ artifact input record but invoke no specialist.
 
 Invoke `discover-project-standards` exactly once with any supplied
 `additional_standards`. Retain its ordered sources, applicable standards,
-selected tools, conflicts, unavailable inputs, source provenance, and stable
-inventory identity. Return the additional source provenance to the caller
-when requested for a stack index. Keep the v1 artifact shape unchanged.
+selected tools, conflicts, unavailable inputs, source provenance, and the
+canonical inputs and hashes for the standards inventory companion. Keep the
+v1 machine result shape unchanged.
 
 Pass this same immutable inventory to every specialist. Do not rediscover
 standards per reviewer or after seeing a finding.
@@ -274,24 +274,29 @@ form the stem.
 
 Inspect only filenames in the selected directory needed to establish prefix
 uniqueness. Never infer authority from their contents. The stem is usable only
-when neither `<stem>.json` nor `<stem>.md` exists; otherwise capture a later
-timestamp or fail safely. Never overwrite either file.
+when `<stem>.json`, `<stem>.md`, and `<stem>-standards.json` are all absent.
+Capture a later timestamp on collision or fail safely.
 
 ### 11. Persist and verify
 
 Write, each with exclusive-create semantics:
 
-1. `<stem>.json` containing exactly the machine result; then
-2. `<stem>.md` rendered from that result with the Markdown template in the
-   artifact contract.
+1. `<stem>.json` containing exactly the machine result.
+2. `<stem>-standards.json` with the canonical inventory inputs and review
+   bindings when those inputs are available. Keep the coverage limitation
+   visible when they are unavailable.
+3. `<stem>.md` rendered with the Markdown template in the artifact contract
+   and the companion link and digest when present.
 
 Copy evidence, remediation, reasons, and details verbatim. The Markdown must
 not add, override, or reinterpret machine fields.
 
 After writing:
 
-- read both files back;
+- read the files back, including the inventory companion when present;
 - parse the JSON and recompute `result_id` and `result_digest`;
+- verify the companion's full file digest, review bindings, and inventory
+  references;
 - confirm reviewer identities, counts, and verdict;
 - confirm the Markdown verdict, counts, and result-ID prefix match the JSON;
 - confirm every JSON finding appears exactly once under its severity section
@@ -301,13 +306,13 @@ After writing:
 - confirm Limitations lists every reviewer that did not complete and every
   aggregate skip and diagnostic;
 - confirm Coverage has one matching row per reviewer;
-- confirm prohibited data and raw diffs are absent from both files;
-- confirm both paths remain ignored and untracked; and
-- confirm ordinary source-control status exposes neither file.
+- confirm prohibited data and raw diffs are absent from all files;
+- confirm every path remains ignored and untracked; and
+- confirm ordinary source-control status hides the artifacts.
 
 Every attempt whose directory passed preflight must persist its outcome,
 including empty, partial, blocked, unavailable, or finding-bearing results.
-If either write or any verification step fails, self-review did not complete
+If any required write or verification step fails, self-review did not complete
 and cannot claim the computed verdict or clean state. Leave a partial pair in
 place; never overwrite it.
 
@@ -319,17 +324,20 @@ Return:
 - blocker, actionable, and advisory counts;
 - important blocked, unavailable, or incomplete limitations;
 - concise blocker summaries when present; and
-- a clickable repository-relative link to the Markdown file.
+- a clickable repository-relative link to the Markdown file; and
+- the additional source provenance and verified standards companion basename
+  and full digest when requested for a stack index.
 
 Do not embed the full artifact or raw review evidence in the response.
 
 ## Output
 
 The durable output is one validated artifact pair in the selected ignored
-directory: authoritative v1 JSON and its rendered Markdown. The inline output
-is a concise human summary and a link to that Markdown file.
+directory: authoritative v1 JSON and its rendered Markdown, with linked
+standards evidence when available. The inline output is a concise human
+summary and a link to that Markdown file.
 
-Both files remain ignored and uncommitted. They are user-controlled evidence,
+All artifacts remain ignored and uncommitted. They are user-controlled evidence,
 not a signed result and not permission to edit findings.
 
 ## Quick Reference
