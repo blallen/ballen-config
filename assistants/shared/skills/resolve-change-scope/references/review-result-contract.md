@@ -203,6 +203,26 @@ remote URLs, credentials, or more output than is needed to support findings
 and limitations. Sort commands by provenance, selected scope, then
 invocation ID.
 
+## Revalidate earlier evidence
+
+When the caller supplies a verified prior result from the same repository
+and owning layer, use it as evidence for the current invocation. Resolve
+locations and applicability on the current `ChangeScope`.
+
+- Carry a finding when the applicable standards, affected patch, and exact
+  source or caller inputs supporting its evidence still match. Check the
+  current location and recompute the finding ID if its location or evidence
+  changes. A changed or unavailable evidence input requires fresh inspection.
+- Carry a completed command when the configured invocation, tool and runtime
+  inputs, and files and data it used are verifiably equivalent. A full-tree
+  check needs evidence for its full execution inputs. Changing the base can
+  change those inputs even when the layer patch is identical. Refresh the
+  check when the earlier inputs are missing or differ.
+- Return the result against the current scope and standards references.
+  Tell the caller which findings and commands were carried and their prior
+  scope so it can record `review_evidence_reused`. Preserve limitations on
+  earlier coverage and record any new limitations in the current result.
+
 ## Summary and verdict
 
 `summary` contains:

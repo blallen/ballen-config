@@ -16,8 +16,9 @@ Markdown stack index that identifies and links every layer's review.
 
 Accept the first and last GitHub PR, an explicit PR list, or a native local
 revision range. An existing local checkout, explicit standards sources, and
-an ignored repository-relative `artifact_directory` are optional. The default
-output directory is `.reviews/self-review/`.
+an ignored repository-relative `artifact_directory` are optional. Accept an
+explicit `prior_index_path` when revalidating the same requested stack. The
+default output directory is `.reviews/self-review/`.
 
 ## Quick Reference
 
@@ -57,17 +58,30 @@ output directory is `.reviews/self-review/`.
    existing branch tips. Let the single-layer skill determine findings and
    coverage. Retain its exact artifact pair and provenance for each layer,
    including the verified standards companion basename and full file digest
-   when available.
+   when available. With `prior_index_path`, verify the index digest and exact
+   layer mapping before supplying each eligible prior pair as
+   `prior_artifact_path`. Keep the active comparison pinned to the current
+   requested layer.
 4. Recheck the selected refs and recorded comparisons before writing the
    index. A retargeted PR, moved reviewed head, or changed effective base
    makes the affected record stale. Preserve the original provider refs,
    pairs, and limitations. Unrelated checkout movement or advancement of
    the same PR base ref leaves the evidence valid when the pinned comparisons
    revalidate.
+   When the verified membership and order still describe the requested stack,
+   resolve fresh pinned comparisons for moved layers. Use the earlier pair
+   from this run or the exact pair linked by `prior_index_path` as historical
+   input to `conduct-self-review`. Verify the earlier index and artifact
+   digests, pair identities, and repository and layer mapping first.
+   Retain proven equivalent evidence and rerun affected or uncertain checks.
+   A changed or ambiguous layer mapping stays unavailable for edits until the
+   requested order and ownership are established.
 5. Write and read back the index using [its format](references/stack-review-index-v1.md).
    List all layers tip to base, including layers with stale or missing
-   evidence. Return a clickable link to the index and the repository-relative
-   path for `address-stack-self-review`.
+   evidence. Revalidated layers link their historical pair or index and
+   record the old and current scope identities. Preserve historical artifacts
+   and link verified rows to review pairs for their current pins. Return a
+   clickable link and the repository-relative path for `address-stack-self-review`.
 
 ## Boundaries
 
@@ -84,6 +98,8 @@ output directory is `.reviews/self-review/`.
 - Treating every commit in a local range as a branch boundary.
 - Running checks at the stack tip for a different layer or silently following
   a moved head after reviewing it.
+- Treating identical patches as proof that a caller, standard, or check input
+  stayed equivalent.
 - Returning report links only in chat or linking an unverified artifact.
 
 ## Related Skills

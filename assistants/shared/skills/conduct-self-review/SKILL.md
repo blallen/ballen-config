@@ -50,7 +50,9 @@ Accept:
 - a scope request supported by `resolve-change-scope`; and
 - an optional repository-relative `artifact_directory`; and
 - optional explicitly selected `additional_standards`, as defined by
-  `discover-project-standards`.
+  `discover-project-standards`; and
+- optional `prior_artifact_path` to the verified pair for the same owning
+  layer, passed by `conduct-stack-self-review` for a fresh comparison.
 
 A caller-created `ChangeScope` is not authoritative orchestration input. When
 one is supplied as context, still require a supported scope request and invoke
@@ -147,6 +149,15 @@ this order:
 Supply the identical in-memory `ChangeScope`, `scope_identity`, standards
 inventory, and `standards_inventory_ref` to every call. A specialist validates
 the supplied inputs but does not replace them.
+
+When given a prior artifact, validate its paths and result and scope bindings
+and use it as historical evidence. Supply only the owning specialist's
+relevant evidence from that layer to its current invocation. The specialist
+uses the common result contract's revalidation rules with the new scope.
+Keep one result per specialist on the current scope, with current finding
+identities and honest coverage. Aggregate `review_evidence_reused`
+diagnostics with the prior scope and identifiers of the findings or checks
+carried forward. Preserve the prior pair.
 
 `review-project-quality` owns and normalizes one Ponytail simplicity sub-pass
 inside its common result. Do not invoke Ponytail as a fifth specialist, add a

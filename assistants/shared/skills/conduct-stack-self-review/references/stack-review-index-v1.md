@@ -28,6 +28,7 @@ numbered from 1 in tip-to-base order. Use the fields below in each section.
 | `Standards inventory` | Optional same-directory `<stem>-standards.json` link and its full SHA-256 file digest |
 | `Result` | Exact full `result_id` of the linked JSON, or `unavailable` |
 | `Reports` | Markdown and JSON links using the same-directory pair's exact basenames, or `unavailable` |
+| `Revalidated from` | Optional historical index or review JSON link with its full file digest and the previous and current `scope_identity` values |
 | `Limitation` | Recorded coverage limits or an explicit reason for a stale or unavailable row, otherwise `none` |
 
 Use one Markdown bullet per field. Render the ordered provenance as a compact
@@ -62,6 +63,12 @@ of target branch or repository makes the row stale even if the effective
 comparison stays the same. A same-ref base tip advance can retain valid
 evidence when the head and effective base are unchanged and the original
 comparison revalidates. Record the observed advance.
+
+For a revalidated row, verify `Revalidated from` as historical provenance.
+Its linked artifact must be in the verified ignored directory with the
+recorded digest and previous scope. The current scope must match the linked
+current review pair. Keep the verification gates on the current endpoints,
+layer membership, and artifact identities.
 
 Require unique layer and branch mappings. Validate containment and untracked
 ignored status for both files of each pair. Resolve report links only as

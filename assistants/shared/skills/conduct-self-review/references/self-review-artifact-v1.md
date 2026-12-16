@@ -335,6 +335,13 @@ applicability, no skips, no unavailable checks, and no blocked work.
 
 ## Persistence and response
 
+For a revalidated review, record `review_evidence_reused` diagnostics for
+the carried findings and checks. Include the historical `scope_identity`
+and evidence identifiers. The current pair uses the freshly resolved scope
+and current result digests. Keep the previous pair intact. Record command
+completion as carried evidence in the diagnostics when it was established at
+the prior comparison.
+
 Every attempt whose destination passes preflight writes a pair, including
 empty, partial, blocked, unavailable, and finding-bearing results. Build and
 validate the complete object before either exclusive write. Write the JSON
