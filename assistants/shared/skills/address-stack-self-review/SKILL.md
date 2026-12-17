@@ -159,7 +159,9 @@ A new clone does not contain the project's ignored review artifacts. Before
 fixing a layer in an isolated checkout, verify an ignored, untracked artifact
 directory inside it using the self-review artifact preflight. Stage the exact
 validated index, its linked review pairs, and any required standards or
-historical companions there. Preserve their relative layout and filenames.
+historical companions there. When the input is a compact recheck report,
+include that verified report beside its baseline index. Preserve the
+relative layout and filenames.
 Create copies exclusively or reuse byte-identical files. Verify the copied
 files and their links against the original digests and bindings. Pass paths
 relative to the selected checkout to the fixer. Keep the original artifacts
@@ -171,7 +173,7 @@ affected layer before editing.
 Return the repository identity and the actual verified checkout path relative
 to the original project root. For each ordered layer, return its identifier,
 owning branch or bookmark, and full final comparison base and head commit IDs.
-Include the checkout-relative path of any staged index.
+Include the checkout-relative paths of any staged index and recheck report.
 State whether the primary graph already holds the verified stack, import
 succeeded, import is deferred, or import is blocked. For deferred or blocked
 import, include the verified isolated path and its final ranges. Include the
