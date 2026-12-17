@@ -285,6 +285,10 @@ corrections, and advisory for optional clarity or maintainability.
 
 ### 10. Normalize the common result
 
+When the owning test file is known, name its exact repository-relative path
+in the remediation and describe the regression case it needs. Include this
+location when the test file is outside the reviewed diff.
+
 Return exactly one v1 review-result envelope for `review-project-tests`. Use
 stable finding IDs from the shared contract and preserve canonical ordering.
 

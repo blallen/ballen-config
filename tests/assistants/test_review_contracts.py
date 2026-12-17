@@ -3,6 +3,8 @@
 import hashlib
 import json
 import re
+import subprocess
+import sys
 import unicodedata
 from collections.abc import Mapping
 from pathlib import Path, PurePosixPath
@@ -630,6 +632,97 @@ def test_change_scope_vectors_freeze_canonical_identities_and_filename_prefix(
     )
 
 
+def _review_identities(
+    repo_root: Path, tmp_path: Path, kind: str, data: dict[str, Any], *flags: str
+) -> subprocess.CompletedProcess[str]:
+    script = (
+        repo_root
+        / "assistants/shared/skills/resolve-change-scope/scripts/review_identity.py"
+    )
+    source = tmp_path / "input.json"
+    source.write_text(json.dumps(data), encoding="utf-8")
+    return subprocess.run(
+        [sys.executable, str(script), kind, str(source), *flags],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_review_identity_cli_checks_the_scope_vector(
+    repo_root: Path, change_scope_reference_root: Path, tmp_path: Path
+) -> None:
+    """Use diff_coverage for workspace identity and coverage for scope identity."""
+    workspace, _, scope = _load_json(
+        change_scope_reference_root / "change-scope-vectors.json"
+    )["vectors"]
+    material = scope["material"]
+    observed = {
+        "contract_version": "v1",
+        "status": "partial",
+        "source": material["source"],
+        "request": {"mode": material["mode"], "selector": None},
+        "repository_identity": dict(
+            material["repository_identity"], vcs="jujutsu", code=None
+        ),
+        "comparison": material["comparison"],
+        "changes": list(reversed(workspace["material"]["changes"])),
+        "coverage": material["coverage"],
+        "reviewable_diff": {"digest": material["diff_digest"]},
+        "workspace_fingerprint": workspace["expected_sha256"],
+        "scope_identity": scope["expected_sha256"],
+    }
+    accepted = _review_identities(repo_root, tmp_path, "scope", observed, "--check")
+    assert accepted.returncode == 0, accepted.stderr
+    assert json.loads(accepted.stdout) == {
+        "scope_identity": scope["expected_sha256"],
+        "workspace_fingerprint": workspace["expected_sha256"],
+    }
+    wrong = dict(workspace["material"])
+    wrong["coverage"] = wrong.pop("diff_coverage")
+    observed["workspace_fingerprint"] = _canonical_sha256(wrong)
+    observed["scope_identity"] = _canonical_sha256(
+        dict(material, workspace_fingerprint=observed["workspace_fingerprint"])
+    )
+    rejected = _review_identities(repo_root, tmp_path, "scope", observed, "--check")
+    assert rejected.returncode != 0
+    assert "workspace_fingerprint" in rejected.stderr
+
+
+def test_review_identity_cli_preserves_standards_selection_order(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """Order files within each selected source and detect a self-consistent bad hash."""
+    data = _load_json(
+        repo_root
+        / "assistants/shared/skills/conduct-self-review/references/standards-inventory.example.json"
+    )
+    first = dict(data["additional_standards"][0], source="github.com/example/z")
+    second = dict(first, path="AGENTS.md")
+    third = dict(first, source="github.com/example/a")
+    data["additional_standards"] = [first, second, third]
+    data["standards_inventory_ref"] = _canonical_sha256(
+        {
+            "local_inventory_ref": data["local_inventory_ref"],
+            "additional_standards": data["additional_standards"],
+        }
+    )
+    rejected = _review_identities(repo_root, tmp_path, "standards", data, "--check")
+    assert rejected.returncode != 0
+    assert "additional_standards" in rejected.stderr
+    computed = _review_identities(repo_root, tmp_path, "standards", data)
+    assert computed.returncode == 0, computed.stderr
+    normalized = json.loads(computed.stdout)
+    assert normalized["additional_standards"] == [second, first, third]
+    assert normalized["standards_inventory_ref"] != data["standards_inventory_ref"]
+    assert (
+        _review_identities(
+            repo_root, tmp_path, "standards", normalized, "--check"
+        ).returncode
+        == 0
+    )
+
+
 def test_change_scope_vectors_freeze_remote_selection_and_identity(
     change_scope_reference_root: Path,
 ) -> None:
@@ -801,6 +894,7 @@ def test_remediation_vectors_freeze_validation_and_authority_boundaries(
         "baseline",
         "vectors",
         "supplemental_vectors",
+        "companion_vectors",
     }
     assert fixture["contract_version"] == "v1"
     assert fixture["canonicalization"] == {
@@ -1194,6 +1288,43 @@ def test_remediation_vectors_freeze_validation_and_authority_boundaries(
     )
 
 
+def test_remediation_companion_vectors_keep_the_review_scope_fixed(
+    repo_root: Path,
+) -> None:
+    """Validate companion edit authority independently of finding scope."""
+    fixture = _load_json(
+        repo_root
+        / "assistants/shared/skills/address-self-review/references/remediation-vectors.json"
+    )["companion_vectors"]
+    baseline = fixture["baseline"]
+    reviewed = baseline["reviewed_paths"]
+    assert reviewed == [baseline["finding_path"]]
+    cases = fixture["cases"]
+    assert {case["name"] for case in cases} == {
+        "required_stack_test",
+        "required_documentation",
+        "new_companion_test",
+        "explicit_standalone",
+        "standalone_without_grant",
+        "unrelated_test",
+        "production_helper",
+        "generated_documentation",
+        "other_layer",
+    }
+    for case in cases:
+        candidate = {**baseline["companion"], **case.get("companion", {})}
+        _assert_repository_relative_path(candidate["path"])
+        assert candidate["path"] not in reviewed
+        granted = (
+            case.get("authority", "stack_cleanup")
+            in {"stack_cleanup", "explicit_companions"}
+            and candidate["directly_required"]
+            and candidate["kind"] in {"test", "documentation"}
+            and candidate["layer"] == baseline["owning_layer"]
+        )
+        assert case["expected"] == ("proceed" if granted else "block"), case["name"]
+
+
 def test_review_result_vectors_freeze_finding_identity(
     change_scope_reference_root: Path,
 ) -> None:
@@ -1341,6 +1472,82 @@ def test_ponytail_quality_contract_is_bounded_and_canonical(
 
     assert len(_SELF_REVIEWER_ORDER) == 4
     assert "ponytail-review" not in _SELF_REVIEWER_NAMES
+
+
+def test_standards_inventory_reconstructs_the_reference_and_binds_the_review(
+    repo_root: Path,
+) -> None:
+    """Check the standards evidence that crosses review and remediation stages."""
+    directory = repo_root / "assistants/shared/skills/conduct-self-review/references"
+    sidecar = _load_json(directory / "standards-inventory.example.json")
+    assert sidecar["contract_version"] == "v1"
+    assert set(sidecar) == {
+        "contract_version",
+        "result_id",
+        "scope_identity",
+        "local_inventory",
+        "local_inventory_ref",
+        "additional_standards",
+        "standards_inventory_ref",
+    }
+    local = sidecar["local_inventory"]
+    assert set(local) == {"instruction_sources", "standards_sources", "selected_tools"}
+    local_sources = local["instruction_sources"] + local["standards_sources"]
+    for tool in local["selected_tools"]:
+        assert tool["name"] and set(tool) == {"name", "config_sources"}
+        local_sources.extend(tool["config_sources"])
+    for source in local_sources:
+        assert set(source) == {"path", "content_digest"}
+        _assert_repository_relative_path(source["path"])
+        _assert_sha256(source["content_digest"])
+
+    additional = sidecar["additional_standards"]
+    assert additional
+    for source in additional:
+        assert set(source) == {"source", "revision", "path", "content_digest"}
+        _assert_repository_relative_path(source["path"])
+        _assert_sha256(source["content_digest"])
+
+    review = _load_json(directory / "self-review-result.example.json")
+    assert set(review) == _SELF_REVIEW_RESULT_TOP_LEVEL_KEYS
+    assert "local_inventory_ref" not in review
+    reviewed_scope = {"scope_identity": sidecar["scope_identity"]}
+    reviewed_result = {"result_id": sidecar["result_id"], "scope": reviewed_scope}
+    for field in ("result_id", "scope_identity", "standards_inventory_ref"):
+        _assert_sha256(sidecar[field])
+
+    def matches_result(inventory: dict[str, Any], result: dict[str, Any]) -> bool:
+        """Evaluate the documented sidecar bindings for these examples."""
+        local_ref = _canonical_sha256(inventory["local_inventory"])
+        combined_ref = _canonical_sha256(
+            {
+                "local_inventory_ref": local_ref,
+                "additional_standards": inventory["additional_standards"],
+            }
+        )
+        return (
+            inventory["result_id"] == result["result_id"]
+            and inventory["scope_identity"] == result["scope"]["scope_identity"]
+            and inventory["local_inventory_ref"] == local_ref
+            and inventory["standards_inventory_ref"] == combined_ref
+            and result["standards_inventory_ref"] == combined_ref
+        )
+
+    reviewed_result["standards_inventory_ref"] = sidecar["standards_inventory_ref"]
+    assert matches_result(sidecar, reviewed_result)
+    assert not matches_result(sidecar, dict(reviewed_result, result_id="0" * 64))
+    changed_inputs = dict(
+        local, instruction_sources=[{"path": "AGENTS.md", "content_digest": "0" * 64}]
+    )
+    assert not matches_result(
+        dict(sidecar, local_inventory=changed_inputs), reviewed_result
+    )
+    assert (
+        _canonical_sha256({"additional_standards": additional})
+        != sidecar["standards_inventory_ref"]
+    )
+    for value in _walk_strings(sidecar):
+        _assert_portable_string(value)
 
 
 def test_self_review_artifact_example_is_portable_and_internally_consistent(

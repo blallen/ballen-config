@@ -141,6 +141,18 @@ rejects a selector as ambiguous before it can enumerate matching revisions.
 Do not choose the first record. Diff the two resolved immutable endpoints, not
 their original names.
 
+For already pinned Jujutsu endpoints, use `jj --ignore-working-copy` for
+object, ancestry, file, and diff reads. For example, run
+`jj --ignore-working-copy diff --from <base-id> --to <head-id>`. Resolve
+selectors that require current working-copy content in the owning workspace
+before pinning their IDs. Use the pinned objects for the comparison.
+
+When validating remediation readiness, separately inspect the live files and
+refs in the actual owning checkout against its pinned target. Report a dirty
+or unreachable checkout as a readiness issue. An empty Jujutsu working-copy
+commit alone cannot establish clean files on disk. Keep that evidence and
+approved companion edit paths outside the immutable reviewed comparison.
+
 ### 5. Validate supplied scope
 
 Normalize every supplied path to NFC repository-relative POSIX form. Reject
@@ -169,14 +181,21 @@ verification.
 
 ### 6. Capture a stable snapshot
 
-Capture a compact preflight fingerprint, then gather comparison identities,
-status, changed paths, content classifications, content digests, and the
-reviewable diff. Capture the same fingerprint again before returning.
+Capture the same compact fingerprint before and after gathering changed paths,
+content classifications, content digests, and the reviewable diff. Include
+the semantic inputs that define the comparison:
 
-The two fingerprints must cover the same semantic inputs used by the scope,
-including parent or `HEAD` identities, status, changed paths, and per-entry
-content or diff digests. If they differ, discard the candidate result and
-return `blocked` with `working_copy_changed_during_capture`.
+- For current work, include the live status, parent or `HEAD` identities,
+  changed paths, and per-entry content or diff digests.
+- For explicit comparisons, include the resolved endpoints, changed paths,
+  and per-entry content or diff digests from the pinned objects. Revalidate
+  any input selectors against the original IDs. For a pinned Jujutsu range,
+  run these reads with `--ignore-working-copy`, including any graph check.
+- For supplied scope, include the supplied paths and patch inputs used to
+  build the result.
+
+If the fingerprints differ, discard the candidate result and return
+`blocked` with `working_copy_changed_during_capture`.
 
 Do not hide drift by sorting away changed values. Sorting removes only
 irrelevant command-output order.
@@ -214,6 +233,14 @@ Build:
 - path-free repository identity from normalized VCS, host, and namespace;
 - workspace fingerprint from the captured comparison and content state; and
 - one scope identity from the complete semantic contract material.
+
+Use `python3 scripts/review_identity.py scope <capture.json>` from this
+skill, or its exact staged copy, to calculate both hashes from the captured
+scope with its full change inventory. Merge the output into the scope and
+run the same command with `--check` before handing it off. The calculator
+uses `diff_coverage` for the fingerprint and `coverage` for the scope ID.
+It does not resolve refs, check the source files, or prove freshness. Keep
+v1 repository and capture validation in this workflow.
 
 Exclude timestamps, absolute paths, raw remote URLs, diagnostic detail,
 command-output ordering, and other ephemeral evidence from identity material.

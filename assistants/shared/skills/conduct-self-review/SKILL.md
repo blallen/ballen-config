@@ -48,7 +48,11 @@ changes, or choose an unspecified latest artifact.
 Accept:
 
 - a scope request supported by `resolve-change-scope`; and
-- optional repository-relative `artifact_directory`.
+- an optional repository-relative `artifact_directory`; and
+- optional explicitly selected `additional_standards`, as defined by
+  `discover-project-standards`; and
+- optional `prior_artifact_path` to the verified pair for the same owning
+  layer, passed by `conduct-stack-self-review` for a fresh comparison.
 
 A caller-created `ChangeScope` is not authoritative orchestration input. When
 one is supplied as context, still require a supported scope request and invoke
@@ -84,6 +88,13 @@ Before review work:
 - prove the ignored parent is writable; and
 - retain the selected repository-relative directory for the final response.
 
+For a pinned Jujutsu comparison, prove ignore rules and tracked or staged
+state with read-only checks. Inspect the applicable ignore rules for the
+actual path and use `jj --ignore-working-copy` for tracked-tree reads.
+Use the same checks on each file after writing. Snapshot-free status alone
+cannot establish that newly written files are ignored. Use live status for
+current working-copy review.
+
 Do not add an ignore rule, select a broader ignored parent, or search arbitrary
 ignored directories. If preflight fails, ask for a different explicit
 repository-relative directory and repeat this step. Write nothing until one
@@ -110,9 +121,17 @@ artifact input record but invoke no specialist.
 
 ### 3. Discover standards once
 
-Invoke `discover-project-standards` exactly once. Retain its ordered sources,
-applicable standards, selected tools, conflicts, unavailable inputs, and stable
-inventory identity.
+Invoke `discover-project-standards` exactly once with any supplied
+`additional_standards`. Retain its ordered sources, applicable standards,
+selected tools, conflicts, unavailable inputs, source provenance, and the
+canonical inputs and hashes for the standards inventory companion. Keep the
+v1 machine result shape unchanged.
+
+Before launching specialists, check the captured scope and standards with
+`resolve-change-scope`'s `review_identity.py scope --check` and
+`standards --check` operations. Use the full captured scope and canonical
+inventory inputs. Confirm these independently of the report hashes. A
+pair that hashes consistently can still bind to an incorrect scope.
 
 Pass this same immutable inventory to every specialist. Do not rediscover
 standards per reviewer or after seeing a finding.
@@ -143,6 +162,23 @@ this order:
 Supply the identical in-memory `ChangeScope`, `scope_identity`, standards
 inventory, and `standards_inventory_ref` to every call. A specialist validates
 the supplied inputs but does not replace them.
+
+When given a prior artifact, validate its paths and result and scope bindings
+and use it as historical evidence. Supply only the owning specialist's
+relevant evidence from that layer to its current invocation. The specialist
+uses the common result contract's revalidation rules with the new scope.
+Keep one result per specialist on the current scope, with current finding
+identities and honest coverage. Aggregate `review_evidence_reused`
+diagnostics with the prior scope and identifiers of the findings or checks
+carried forward. Preserve the prior pair.
+
+A prior pair with an incorrect identity can inform a new review only as
+historical evidence. First verify the prior files and result digests, then
+independently recover the old scope and standards inputs and compare them
+with the current inputs. When only the encoding differs, bind eligible
+findings and completed checks to the canonical scope through the owning
+specialists. Repeat checks whose inputs cannot be established. Emit a new
+pair and preserve the old files and their recorded identities.
 
 `review-project-quality` owns and normalizes one Ponytail simplicity sub-pass
 inside its common result. Do not invoke Ponytail as a fifth specialist, add a
@@ -270,24 +306,29 @@ form the stem.
 
 Inspect only filenames in the selected directory needed to establish prefix
 uniqueness. Never infer authority from their contents. The stem is usable only
-when neither `<stem>.json` nor `<stem>.md` exists; otherwise capture a later
-timestamp or fail safely. Never overwrite either file.
+when `<stem>.json`, `<stem>.md`, and `<stem>-standards.json` are all absent.
+Capture a later timestamp on collision or fail safely.
 
 ### 11. Persist and verify
 
 Write, each with exclusive-create semantics:
 
-1. `<stem>.json` containing exactly the machine result; then
-2. `<stem>.md` rendered from that result with the Markdown template in the
-   artifact contract.
+1. `<stem>.json` containing exactly the machine result.
+2. `<stem>-standards.json` with the canonical inventory inputs and review
+   bindings when those inputs are available. Keep the coverage limitation
+   visible when they are unavailable.
+3. `<stem>.md` rendered with the Markdown template in the artifact contract
+   and the companion link and digest when present.
 
 Copy evidence, remediation, reasons, and details verbatim. The Markdown must
 not add, override, or reinterpret machine fields.
 
 After writing:
 
-- read both files back;
+- read the files back, including the inventory companion when present;
 - parse the JSON and recompute `result_id` and `result_digest`;
+- verify the companion's full file digest, review bindings, and inventory
+  references;
 - confirm reviewer identities, counts, and verdict;
 - confirm the Markdown verdict, counts, and result-ID prefix match the JSON;
 - confirm every JSON finding appears exactly once under its severity section
@@ -297,13 +338,14 @@ After writing:
 - confirm Limitations lists every reviewer that did not complete and every
   aggregate skip and diagnostic;
 - confirm Coverage has one matching row per reviewer;
-- confirm prohibited data and raw diffs are absent from both files;
-- confirm both paths remain ignored and untracked; and
-- confirm ordinary source-control status exposes neither file.
+- confirm prohibited data and raw diffs are absent from all files; and
+- confirm every path remains ignored, untracked, and unstaged using the
+  preflight's read-only checks for pinned Jujutsu comparisons. For other
+  invocations, also confirm ordinary status hides the artifacts.
 
 Every attempt whose directory passed preflight must persist its outcome,
 including empty, partial, blocked, unavailable, or finding-bearing results.
-If either write or any verification step fails, self-review did not complete
+If any required write or verification step fails, self-review did not complete
 and cannot claim the computed verdict or clean state. Leave a partial pair in
 place; never overwrite it.
 
@@ -315,17 +357,20 @@ Return:
 - blocker, actionable, and advisory counts;
 - important blocked, unavailable, or incomplete limitations;
 - concise blocker summaries when present; and
-- a clickable repository-relative link to the Markdown file.
+- a clickable repository-relative link to the Markdown file; and
+- the additional source provenance and verified standards companion basename
+  and full digest when requested for a stack index.
 
 Do not embed the full artifact or raw review evidence in the response.
 
 ## Output
 
 The durable output is one validated artifact pair in the selected ignored
-directory: authoritative v1 JSON and its rendered Markdown. The inline output
-is a concise human summary and a link to that Markdown file.
+directory: authoritative v1 JSON and its rendered Markdown, with linked
+standards evidence when available. The inline output is a concise human
+summary and a link to that Markdown file.
 
-Both files remain ignored and uncommitted. They are user-controlled evidence,
+All artifacts remain ignored and uncommitted. They are user-controlled evidence,
 not a signed result and not permission to edit findings.
 
 ## Quick Reference

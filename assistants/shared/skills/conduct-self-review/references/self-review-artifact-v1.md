@@ -335,6 +335,13 @@ applicability, no skips, no unavailable checks, and no blocked work.
 
 ## Persistence and response
 
+For a revalidated review, record `review_evidence_reused` diagnostics for
+the carried findings and checks. Include the historical `scope_identity`
+and evidence identifiers. The current pair uses the freshly resolved scope
+and current result digests. Keep the previous pair intact. Record command
+completion as carried evidence in the diagnostics when it was established at
+the prior comparison.
+
 Every attempt whose destination passes preflight writes a pair, including
 empty, partial, blocked, unavailable, and finding-bearing results. Build and
 validate the complete object before either exclusive write. Write the JSON
@@ -349,6 +356,33 @@ Markdown file.
 If either write or post-write verification fails, self-review did not
 complete. Report that failure without claiming the computed verdict or a clean
 result. Leave any partial pair in place and never overwrite it.
+
+## Standards inventory companion
+
+When discovery returns reproducible standards digest inputs, write
+`<stem>-standards.json` beside the review pair. Use these exact fields:
+
+| Key | Value |
+| --- | --- |
+| `contract_version` | `v1` |
+| `result_id`, `scope_identity` | Full identities from the review JSON |
+| `local_inventory`, `local_inventory_ref` | The canonical local inputs and their digest from `discover-project-standards` |
+| `additional_standards` | The ordered additional source records from discovery |
+| `standards_inventory_ref` | The combined identity from the review JSON |
+
+Use [the example](standards-inventory.example.json) for the shape. Create
+the companion exclusively before writing the rendered report. In the
+Markdown report add a **Standards inventory** link and the full SHA-256 of
+the companion's file bytes. The v1 machine result retains its existing keys.
+
+Read back the companion, verify that its identities bind it to this exact
+review, and recompute the local and combined references from its inputs. With
+no additional standards, the combined reference equals the local reference.
+Use the containment, ignore, and untracked checks from the review pair for
+the companion. Retain coverage limitations when any required input remains
+unavailable. A pair recorded before the companion format uses its original
+validation path. A companion advertised by the index or report must validate
+before its evidence is usable.
 
 ## Privacy and authority
 
