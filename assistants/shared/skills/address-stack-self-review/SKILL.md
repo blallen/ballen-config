@@ -31,6 +31,12 @@ update. Resolve it to one full immutable commit ID. Keep the artifact's
 original comparisons for finding validation and use the approved destination
 for the final local restack.
 
+For an original index, `verification_mode` defaults to `fresh_review`.
+Accept `checkpoint` for a coordinated fix pass whose caller will independently
+recheck the final ranges. Accept `defer_primary_import=true` from that caller
+on either artifact input to keep the verified isolated checkout for the
+remaining stages.
+
 ## Quick Reference
 
 | Situation | Handling |
@@ -77,8 +83,9 @@ for the final local restack.
    exact JSON path, all its full finding IDs, and recorded
    `additional_standards`. Forward the inventory digest when the index links
    a companion, and pass `allow_companion_tests_and_docs` for the owning layer
-   under the user's stack cleanup grant. Use its pinned range and keep the
-   verified edit plan, dispositions, and review links. Record zero findings
+   under the user's stack cleanup grant. Pass the selected verification mode.
+   Use the pinned range and keep the verified edit plan, outcomes, and review
+   links or checkpoint evidence. Record zero findings
    or missing coverage for layers without an eligible selection. For a
    recheck report, record any selected item requiring an author decision
    as blocked and continue with the remaining selection. If no items remain,
@@ -96,15 +103,16 @@ for the final local restack.
    and its reason before editing. Preserve blocked items, missing coverage,
    and unselected evidence in the outcome.
 4. Check that the changed paths and resulting tree match the authorized edits
-   before amending the owning layer with the native VCS. Return the new
-   immutable head to `address-self-review` for its one full-layer fresh
-   review when using an original index. For recheck cleanup, retain the
-   targeted verification evidence and repeat affected checks on the final
-   bases. In Jujutsu, edit existing changes and preserve their change IDs.
-   A rewrite can move already processed descendants. Recheck pending lower
-   heads against their pinned comparisons and record which processed layers
-   need rechecking against new bases. Report any unsafe checkpoint as
-   unverified.
+   before amending the owning layer with the native VCS. For an original
+   index, return the new immutable head to `address-self-review` for its
+   selected mode. In checkpoint mode, retain the verified base, head, paths,
+   finding outcomes, and focused checks for the independent recheck. For
+   recheck cleanup, retain targeted verification at the amendment. In
+   Jujutsu, edit existing changes and preserve their change IDs. A rewrite
+   can move already processed descendants. Recheck pending lower heads
+   against their pinned comparisons and record the processed ranges that
+   moved. Refresh affected checks once those parents settle. Report any
+   unsafe checkpoint as unverified.
 5. Finish locally on the recorded bottom base or the verified, authorized
    `destination_base` when supplied. Verify the selected revisions form one
    single-parent chain in the original PR or branch order. Where a parent
@@ -121,11 +129,13 @@ for the final local restack.
    residual findings, and any blockers or verification limits. If the local
    stack could not be safely made linear or verified, report the specific
    blocker.
-7. If remediation was isolated, recheck the original primary bookmark pins,
-   affected descendants, and their actual workspace files before importing.
-   Move only the selected local bookmarks and verify the exact imported
-   heads, parent chain, and affected checkout state. If an intervening change
-   blocks this handoff, retain the isolated checkout and report the blocker.
+7. If remediation was isolated, return the verified isolated checkout and
+   ranges when the caller deferred import. For an immediate import, recheck
+   the original primary bookmark pins, affected descendants, and their actual
+   workspace files. Move only the selected local bookmarks and verify the
+   exact imported heads, parent chain, and affected checkout state. If an
+   intervening change blocks import, retain the isolated checkout and report
+   the blocker.
 
 For a separately authorized base update on an already verified local stack,
 revalidate its checkout, order, and full base and head pins, then apply the
@@ -163,8 +173,9 @@ to the original project root. For each ordered layer, return its identifier,
 owning branch or bookmark, and full final comparison base and head commit IDs.
 Include the checkout-relative path of any staged index.
 State whether the primary graph already holds the verified stack, import
-succeeded, or import is blocked. If blocked, include the verified isolated
-path, its final ranges, and the specific blocker.
+succeeded, import is deferred, or import is blocked. For deferred or blocked
+import, include the verified isolated path and its final ranges. Include the
+specific blocker when import is blocked.
 
 After standalone remediation or an authorized standalone restack, save the
 [verified stack handoff](references/stack-handoff-v1.md) beside the verified
