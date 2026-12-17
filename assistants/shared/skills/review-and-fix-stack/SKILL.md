@@ -145,10 +145,11 @@ current session cannot take the next role, return the handoff for that role.
    `verification_mode=checkpoint` and `defer_primary_import=true`. Pass the
    full `destination_base` when a base update is already authorized and
    verified. Record the pre-fix refs, per-layer checkpoint evidence, verified
-   local ranges, and import status. Before accepting the result, verify the
-   actual project-relative checkout and pins, the linear stack, and the
-   effect on existing workspace registrations and unrelated refs. An
-   interrupted or unverified restack leaves recheck blocked.
+   local ranges, checkout-relative artifact paths, and import status. Before
+   accepting the result, verify the actual project-relative checkout and
+   pins, the linear stack, and the effect on existing workspace registrations
+   and unrelated refs. An interrupted or unverified restack leaves recheck
+   blocked.
 3. **Recheck.** Use the original index as baseline evidence and the fix
    result's local ranges as the review scope. Carry the PR identifiers for
    ownership. Use `resolve-change-scope` and `discover-project-standards` to
@@ -179,7 +180,11 @@ current session cannot take the next role, return the handoff for that role.
 Use the verified checkout and recorded ranges from the fix result for later
 stages. Check its actual path, repository identity, tree, and pins at each
 handoff. If import is deferred or blocked, coordinate from the preserved
-isolated checkout. Keep that checkout through any authorized publication.
+isolated checkout. Validate the staged index, pairs, and required companions
+there. Stage any missing inputs by the stack skill's evidence rules, record
+their checkout-relative paths, and write the compact recheck beside its
+baseline index. Give cleanup that exact verified report in the same checkout.
+Keep that checkout through any authorized publication.
 When reconciling the completed run with the primary graph, apply
 `address-stack-self-review`'s import checks to the original primary pins,
 affected descendants, and live workspace files. Record the verified imported
@@ -194,17 +199,22 @@ steps on the verified local ranges. Recheck the rebased ranges before carrying
 forward dispositions or relying on a prior cleanup selection. Bind any
 remaining cleanup selection to a fresh compact report at the new pins. Rerun
 checks affected by changed parents, conflict resolutions, or layer
-interactions. When full review evidence needs refreshing, pass the original
-index as `prior_index_path` to `conduct-stack-self-review` on the verified
-local ranges, and keep its historical links.
+interactions. When full review evidence needs refreshing on local ranges,
+verify the mapping from repository-qualified PRs to their owning local
+branches and order. Pass the verified original index as `prior_index_path`
+to `conduct-stack-self-review` only for layers whose mapping satisfies the
+index contract. If prior evidence cannot be mapped, review the verified
+current ranges without relying on it. Keep any layer whose current ownership
+is unclear unavailable for edits. Preserve the original PR identifiers in
+the compact recheck.
 
 For an authorized push, use the same verified checkout. Record expected
-hosted branch heads and PR targets. Obtain fresh remote refs and reconcile
-any difference from the expected pins before publication. Use the native
-lease protection against those expected heads for rewritten refs. After
-publishing, verify the remote heads and PR target branches. PR body edits,
-review replies, draft status changes, merges, and builds each use their own
-authorization.
+hosted branch heads and PR target repositories and refs. Before pushing,
+compare fresh remote branch heads and current PR targets with those
+expectations. Reconcile any difference before proceeding. Use native lease
+protection against the expected heads for rewritten refs. After publishing,
+verify the remote heads and PR targets again. PR body edits, review replies,
+draft status changes, merges, and builds each use their own authorization.
 
 ## Output
 
