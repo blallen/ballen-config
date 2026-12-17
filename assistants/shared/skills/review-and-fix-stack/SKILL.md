@@ -141,39 +141,70 @@ current session cannot take the next role, return the handoff for that role.
    calculator. Verify the index and current layer pins. For a serialization
    or ordering mismatch, use `conduct-stack-self-review`'s recovery path for
    the affected layers. Preserve incomplete evidence and other limitations.
-2. **Fix.** Invoke `address-stack-self-review` on that exact index. Record
-   the pre-fix refs and the result map with each final local base and head,
-   owning-layer disposition, and amendment checkpoint check. Verify the
-   effect of the worker's operations on existing workspace registrations
-   and unrelated refs before accepting the result. Carry forward
-   the fixer workspace and whether the verified heads were imported into
-   the primary graph. If import is blocked, keep the project-visible isolated
-   checkout available and record its path, exact pins, and the blocker.
-   Advance to recheck using the checkout whose local stack and lineage
-   verified. An interrupted or unverified restack leaves recheck blocked.
+2. **Fix.** Invoke `address-stack-self-review` on that exact index with
+   `verification_mode=checkpoint` and `defer_primary_import=true`. Pass the
+   full `destination_base` when a base update is already authorized and
+   verified. Record the pre-fix refs, per-layer checkpoint evidence, verified
+   local ranges, and import status. Before accepting the result, verify the
+   actual project-relative checkout and pins, the linear stack, and the
+   effect on existing workspace registrations and unrelated refs. An
+   interrupted or unverified restack leaves recheck blocked.
 3. **Recheck.** Use the original index as baseline evidence and the fix
    result's local ranges as the review scope. Carry the PR identifiers for
    ownership. Use `resolve-change-scope` and `discover-project-standards` to
    validate the final comparison and standards. Validate the linked inventory
-   evidence and recompute standards for each final layer. Treat amendment
-   checks as checkpoint evidence. Compare corresponding original and restacked
-   patches, read the follow-up edits and affected callers, and check whether
-   fixes survive in higher layers. Rerun relevant tests, probes, or replays.
-   Give each original finding its disposition at the final pins. Write the
-   compact Markdown report using the recheck contract bundled with
-   `address-stack-self-review`. Include evidence-backed cleanup items in
-   **Fix now** and choices that need the user's judgment under
-   **Author decisions**. An empty cleanup selection completes the local run
-   with the verified ranges and all remaining decisions and checks visible.
+   evidence and recompute standards for each final layer. Compare the
+   original and restacked patches, review the follow-up edits and affected
+   callers, and check whether fixes survive in higher layers. Carry forward
+   prior evidence only when the relevant patch, files, standards, tools, and
+   check inputs still match. Rerun relevant tests, probes, or replays. Use
+   amendment checks as checkpoint evidence and determine original finding
+   dispositions on the verified restacked ranges. Write the compact recheck
+   report defined by `address-stack-self-review`. Include evidence-backed
+   cleanup items in **Fix now**, user choices in **Author decisions**, and
+   record ideas and verification limits. An empty cleanup selection
+   completes local verification at those pins.
 4. **Cleanup.** Invoke `address-stack-self-review` on the exact recheck
-   report. Verify the local pins, selected item dispositions, targeted checks,
-   and resulting linear stack. Before carrying any original finding's
-   disposition forward, check that its evidence still applies to the
+   report with `defer_primary_import=true`. Verify the local pins, selected
+   item dispositions, targeted checks, and resulting linear stack. Before
+   carrying a finding disposition forward, check that its evidence applies to the
    post-cleanup ranges. Refresh checks affected by the edits or restack. If a
    fix no longer holds, record it as unresolved. If the remaining evidence
    cannot establish its disposition, record it as unverified. Store this
    final verification with the new ranges in the run note and complete the
    cleanup round.
+
+### Verified checkout handoff
+
+Use the verified checkout and recorded ranges from the fix result for later
+stages. Check its actual path, repository identity, tree, and pins at each
+handoff. If import is deferred or blocked, coordinate from the preserved
+isolated checkout. Keep that checkout through any authorized publication.
+When reconciling the completed run with the primary graph, apply
+`address-stack-self-review`'s import checks to the original primary pins,
+affected descendants, and live workspace files. Record the verified imported
+ranges or leave the isolated checkout available with its path, ranges, and
+the specific blocker.
+
+### Authorized base updates and publication
+
+Record the authorization and full ID of any new base. If the request arrives
+after the fix, use `address-stack-self-review`'s restack and final verification
+steps on the verified local ranges. Recheck the rebased ranges before carrying
+forward dispositions or relying on a prior cleanup selection. Bind any
+remaining cleanup selection to a fresh compact report at the new pins. Rerun
+checks affected by changed parents, conflict resolutions, or layer
+interactions. When full review evidence needs refreshing, pass the original
+index as `prior_index_path` to `conduct-stack-self-review` on the verified
+local ranges, and keep its historical links.
+
+For an authorized push, use the same verified checkout. Record expected
+hosted branch heads and PR targets. Obtain fresh remote refs and reconcile
+any difference from the expected pins before publication. Use the native
+lease protection against those expected heads for rewritten refs. After
+publishing, verify the remote heads and PR target branches. PR body edits,
+review replies, draft status changes, merges, and builds each use their own
+authorization.
 
 ## Output
 
