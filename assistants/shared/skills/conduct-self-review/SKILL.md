@@ -88,6 +88,13 @@ Before review work:
 - prove the ignored parent is writable; and
 - retain the selected repository-relative directory for the final response.
 
+For a pinned Jujutsu comparison, prove ignore rules and tracked or staged
+state with read-only checks. Inspect the applicable ignore rules for the
+actual path and use `jj --ignore-working-copy` for tracked-tree reads.
+Use the same checks on each file after writing. Snapshot-free status alone
+cannot establish that newly written files are ignored. Use live status for
+current working-copy review.
+
 Do not add an ignore rule, select a broader ignored parent, or search arbitrary
 ignored directories. If preflight fails, ask for a different explicit
 repository-relative directory and repeat this step. Write nothing until one
@@ -331,9 +338,10 @@ After writing:
 - confirm Limitations lists every reviewer that did not complete and every
   aggregate skip and diagnostic;
 - confirm Coverage has one matching row per reviewer;
-- confirm prohibited data and raw diffs are absent from all files;
-- confirm every path remains ignored and untracked; and
-- confirm ordinary source-control status hides the artifacts.
+- confirm prohibited data and raw diffs are absent from all files; and
+- confirm every path remains ignored, untracked, and unstaged using the
+  preflight's read-only checks for pinned Jujutsu comparisons. For other
+  invocations, also confirm ordinary status hides the artifacts.
 
 Every attempt whose directory passed preflight must persist its outcome,
 including empty, partial, blocked, unavailable, or finding-bearing results.

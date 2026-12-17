@@ -191,6 +191,8 @@ the semantic inputs that define the comparison:
   and per-entry content or diff digests from the pinned objects. Revalidate
   any input selectors against the original IDs. For a pinned Jujutsu range,
   run these reads with `--ignore-working-copy`, including any graph check.
+- For supplied scope, include the supplied paths and patch inputs used to
+  build the result.
 
 If the fingerprints differ, discard the candidate result and return
 `blocked` with `working_copy_changed_during_capture`.
