@@ -16,8 +16,9 @@ between stages in one saved handoff.
 ## When to Use
 
 Start with a PR endpoint range, explicit PR list, or local revision range.
-Require the chosen `reviewer` and `fixer` providers, with optional model
-choices. Accept the existing checkout, `additional_standards`, and
+Require the chosen `reviewer` and `fixer` providers. Each role can specify a
+model, reasoning effort, and runtime. Accept the existing checkout,
+`additional_standards`, and
 `artifact_directory` inputs from `conduct-stack-self-review`. To resume,
 accept the explicit repository-relative path to the saved run handoff.
 
@@ -41,7 +42,7 @@ Identify the repository root shared by the stages and use the existing
 artifact-directory preflight. Save one `# Stack review run v1` Markdown note
 in that ignored directory as `<UTC-timestamp>-stack-run.md`. Create it
 exclusively. Store the repository identity, original range and review
-options, chosen roles and models, worker access results, stage status,
+options, resolved role settings, worker access results, stage status,
 original local refs, verified final ranges, and exact artifact paths. Use
 repository-relative links within the review directory. Keep provider
 authentication and machine-specific checkout paths out of the note.
@@ -54,64 +55,83 @@ ones before continuing.
 
 Before launching a stage, append `.active` to the run note's filename and
 create that ignored file exclusively to reserve the run. Record `in progress`
-with the input pins. Record an asynchronous child's opaque task ID in the note
-as soon as dispatch returns, before following its continuation. Keep the
-reservation while the stage is active. Save the verified result and next
-stage before releasing it.
+with the input pins. As soon as dispatch returns, record its opaque task ID,
+host-returned child link and environment when available, effective provider,
+model, reasoning effort, and runtime, plus the checkout location relative to
+the project root and input pins. Use host identifiers and links as returned.
+Save this record before following the continuation. Keep the reservation
+while the stage is active. Save the verified result and next stage before
+releasing it.
 
-On resume after an interruption, reconcile the recorded task ID with the
-host's continuation or terminal result. Follow host rules for checking task
-state. For inline work, establish that the prior session has ended. Before
-retrying or advancing a mutation, establish that its previous worker has
-ended, then inspect the result, native VCS operations, current ranges and
-tree, and available verification. Recover a checkpoint only when its
-identity and verification are established. Retry only when the checkout
-reproduces the original pins and expected clean tree. If worker liveness or
-the edit outcome is uncertain, report the interruption and keep the stage
-reserved. An unchanged checkout alone cannot establish that a worker ended.
+On resume after an interruption, reconcile the recorded dispatch with the
+host's continuation or terminal result. Older notes can use the recorded
+task ID. Follow the host's continuation and cancellation rules. A cancellation
+request keeps the stage reserved until termination is confirmed. For inline
+work, establish that the prior session has ended. A terminated read-only
+stage can be replaced using the same verified inputs and available evidence.
+Before replacing a writer or advancing its result, inspect the files, refs,
+native VCS operations, and verification. Continue from a verified checkpoint,
+or retry after verifying the original pins and clean tree. If liveness or the
+edit outcome remains uncertain, report it and keep the stage reserved.
 
 ## Run the stages
 
-In T3, check orchestration capabilities and resolve the exact requested
-providers and optional models. The session that invoked the skill coordinates
-fresh child tasks in sequence. Use the native child tool for same-provider
-work where supported and T3 `delegate_task` in asynchronous mode for
-cross-provider work. Give each child its role, exact inputs, verification
-goal, and permitted scope. Take pins from the verified run artifacts rather
-than transcribing them into a second source of truth. Use the host's declared
-`delegate_task` arguments. Checkout selection for a delegated task uses
-`isolation` where available. `workspaceStrategy` belongs to top-level
-thread launch.
+In T3, resolve the requested role settings against the host's orchestration
+capabilities before dispatch. The invoking session coordinates fresh tasks
+in sequence. Use the native child tool for same-provider work when it
+supports the chosen settings. Use asynchronous `delegate_task` for
+cross-provider work and settings or isolation that require delegation.
+Use the host's declared model and provider options. For a delegated stage,
+honor an explicit `runtimeMode` and default to `auto` where the host and
+user permit it. If an explicitly requested setting is unavailable, record
+the role and setting and retain the handoff.
+
+Give each child its role, exact inputs, verification goal, and permitted
+scope. Use the pins in the verified run artifacts and the host's declared
+checkout selection. Use `isolation` where available for delegated tasks.
+`workspaceStrategy` belongs to top-level thread launch.
 Each child performs the assigned stage inline and returns its result to the
 coordinator. A blocked child returns its diagnostic, evidence, and edit state
 through its task result. The coordinator alone uses thread-control tools and
 owns the shared note and stage transitions.
 Keep the review and recheck read-only with respect to tracked files and
 refs. Follow the active task's continuation signal and verify its result
-before starting the next task. If a requested provider is unavailable, report
-the role and provider and retain the handoff for resumption.
+before starting the next task.
+
+### Worker preflight
 
 Before dispatch, stage the required skill references, `review_identity.py`,
-digest-linked evidence, and explicitly selected standards at their pinned
-revisions in the project's verified ignored run directory. Check the staged
-standards against their recorded digests. The worker's first action is to prove it can read those
-inputs from its actual workspace and create output in the approved directory.
-Start the stage's checks after this probe passes. If access fails, return the
-specific path and operation to the coordinator for the same run to resume.
-The review and recheck write scope is the run's reports and verification
-outputs. Record observations there. Provider memory and session files are
-outside the stage. Give a fixer access to its authorized owning layers and
-run-owned scratch artifacts. Existing workspace registrations, unrelated
-refs, and their history are outside the fix grant.
+digest-linked evidence, and pinned standards in the verified ignored run
+directory. Include the applicable tool guidance from `using-jujutsu` and
+`using-uv`. Verify the staged standards against their recorded digests.
 
-Record workspace observations from the worker's live checks. The presence
-or absence of a local environment such as `.venv` in an earlier note does
-not establish scope. Correct discrepancies in the handoff and verify the
-actual configured checks. Treat tooling changes as invalidating only the
-check evidence that used them.
+The worker starts by checking the actual checkout and the operations it
+needs there:
+
+- Review and recheck read the pinned objects and staged artifacts and verify
+  they can write the run's reports and verification outputs. Use snapshot-free
+  Jujutsu reads for immutable comparisons.
+- Fix and cleanup verify that the owning checkout and native VCS write paths
+  are within their grant, including colocated Git metadata where applicable.
+  Check with read-only inspection and run-owned scratch probes before
+  rewriting selected refs. Preserve unrelated refs, registered workspaces,
+  and their history.
+- Either role checks the configured verification command, effective
+  interpreter or environment, and required writable cache and output paths
+  in that checkout. Use an equivalent run-local cache when supported. A
+  recorded `.venv` path alone establishes neither tool access nor review scope.
+
+Record these observations and identify the specific operation and path or
+service for any gap. A missing prerequisite limits the work that depends
+on it. Continue independent work under the existing grant and keep required
+access outside that grant visible. Treat tooling changes as invalidating only
+the check evidence that used them. Keep provider memory and session files
+outside the stage.
+
+### Stage sequence
 
 In a standalone session without T3 delegation, run one stage when the
-session matches its selected role's provider and any explicit model choice.
+session matches its selected role's provider and explicit settings.
 Return the same handoff path and name the next role and provider. If the
 current session cannot take the next role, return the handoff for that role.
 
