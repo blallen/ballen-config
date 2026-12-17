@@ -23,6 +23,11 @@ the linked JSON supplies the findings. A stack cleanup request also
 authorizes directly required companion tests and documentation in the
 finding's owning layer.
 
+Accept an optional `destination_base` when the caller authorizes a base
+update. Resolve it to one full immutable commit ID. Keep the index's original
+comparisons for finding validation and use the approved destination for the
+final local restack.
+
 ## Quick Reference
 
 | Situation | Handling |
@@ -56,7 +61,10 @@ finding's owning layer.
    existing workspace or abandoning unrelated changes needs a separate
    request. If isolation cannot be prepared within that scope, return the
    blocker with the existing graph intact. Check out the exact reviewed tree
-   for each layer and recheck its branch and tree before remediation.
+   for each layer and recheck its branch and tree before remediation. Record
+   the checkout's actual path relative to the original project root. Verify
+   that it resolves inside that root and has the same repository identity
+   and pinned layer objects as the index.
 3. Walk the index from top to bottom. For each eligible layer with findings,
    invoke `address-self-review` with the exact JSON path, all full finding IDs
    from it, and the recorded `additional_standards`. Forward the inventory
@@ -74,13 +82,14 @@ finding's owning layer.
    Recheck pending lower heads against their original comparisons and record
    which processed layers need rechecking against new bases. If an edit
    cannot be safely checkpointed within scope, report it as unverified.
-5. Finish locally on the original bottom base. Verify the selected revisions
-   form one single-parent chain in the original PR or branch order. Where a
-   parent needs changing, use a scoped `jj rebase` or the repository's native
-   Git rebase from base to tip. Confirm the full affected set before each
-   rebase, including any automatic descendant rewrites. Resolve conflicts
-   within the authorized edits and preserve each layer's own diff. Preserve
-   the existing Jujutsu change IDs and number of changes in the stack.
+5. Finish locally on the recorded bottom base or the verified, authorized
+   `destination_base` when supplied. Verify the selected revisions form one
+   single-parent chain in the original PR or branch order. Where a parent
+   needs changing, use a scoped `jj rebase` or the repository's native Git
+   rebase from base to tip. Confirm the full affected set before each rebase,
+   including any automatic descendant rewrites. Resolve conflicts within the
+   authorized edits and preserve each layer's own diff, the existing Jujutsu
+   change IDs, and the number of changes in the stack.
 6. Verify the final ancestry and branch tips, absence of in-scope conflicts,
    and each final PR or branch diff against its intended edits. Re-run the
    checks affected by new parents or conflict resolutions and the applicable
@@ -88,12 +97,25 @@ finding's owning layer.
    the dispositions of the original findings, residual findings, and any
    blockers or verification limits. If the local stack could not be safely
    made linear or verified, report the specific blocker.
-7. If remediation was isolated, return the verified local heads to the
-   primary graph after rechecking the original bookmark pins and the current
-   effects on other workspaces. Move only the selected local bookmarks and
-   verify the exact imported heads, parent chain, and affected checkout
-   state. If an intervening change blocks this handoff, retain the isolated
-   checkout and report its path, final ranges, and the blocker.
+7. If remediation was isolated, recheck the original primary bookmark pins,
+   affected descendants, and their actual workspace files before importing.
+   Move only the selected local bookmarks and verify the exact imported
+   heads, parent chain, and affected checkout state. If an intervening change
+   blocks this handoff, retain the isolated checkout and report the blocker.
+
+For a separately authorized base update on an already verified local stack,
+revalidate its checkout, order, and full base and head pins, then apply the
+restack and final verification steps. Keep the previous comparisons as
+historical evidence.
+
+## Checkout and range result
+
+Return the repository identity and the actual verified checkout path relative
+to the original project root. For each ordered layer, return its identifier,
+owning branch or bookmark, and full final comparison base and head commit IDs.
+State whether the primary graph already holds the verified stack, import
+succeeded, or import is blocked. If blocked, include the verified isolated
+path, its final ranges, and the specific blocker.
 
 ## Boundaries
 
