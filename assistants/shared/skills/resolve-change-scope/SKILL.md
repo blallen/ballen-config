@@ -141,12 +141,17 @@ rejects a selector as ambiguous before it can enumerate matching revisions.
 Do not choose the first record. Diff the two resolved immutable endpoints, not
 their original names.
 
-For comparisons of immutable commit IDs, read commit objects directly and
-avoid snapshotting a different live workspace. When validating remediation
-readiness, inspect the actual owning checkout against the pinned target.
-An empty Jujutsu working-copy commit alone cannot establish clean files on
-disk. Keep the live checkout evidence and any approved companion edit paths
-outside the immutable reviewed comparison.
+For already pinned Jujutsu endpoints, use `jj --ignore-working-copy` for
+object, ancestry, file, and diff reads. For example, run
+`jj --ignore-working-copy diff --from <base-id> --to <head-id>`. Resolve
+selectors that require current working-copy content in the owning workspace
+before pinning their IDs. Use the pinned objects for the comparison.
+
+When validating remediation readiness, separately inspect the live files and
+refs in the actual owning checkout against its pinned target. Report a dirty
+or unreachable checkout as a readiness issue. An empty Jujutsu working-copy
+commit alone cannot establish clean files on disk. Keep that evidence and
+approved companion edit paths outside the immutable reviewed comparison.
 
 ### 5. Validate supplied scope
 
@@ -176,14 +181,19 @@ verification.
 
 ### 6. Capture a stable snapshot
 
-Capture a compact preflight fingerprint, then gather comparison identities,
-status, changed paths, content classifications, content digests, and the
-reviewable diff. Capture the same fingerprint again before returning.
+Capture the same compact fingerprint before and after gathering changed paths,
+content classifications, content digests, and the reviewable diff. Include
+the semantic inputs that define the comparison:
 
-The two fingerprints must cover the same semantic inputs used by the scope,
-including parent or `HEAD` identities, status, changed paths, and per-entry
-content or diff digests. If they differ, discard the candidate result and
-return `blocked` with `working_copy_changed_during_capture`.
+- For current work, include the live status, parent or `HEAD` identities,
+  changed paths, and per-entry content or diff digests.
+- For explicit comparisons, include the resolved endpoints, changed paths,
+  and per-entry content or diff digests from the pinned objects. Revalidate
+  any input selectors against the original IDs. For a pinned Jujutsu range,
+  run these reads with `--ignore-working-copy`, including any graph check.
+
+If the fingerprints differ, discard the candidate result and return
+`blocked` with `working_copy_changed_during_capture`.
 
 Do not hide drift by sorting away changed values. Sorting removes only
 irrelevant command-output order.
