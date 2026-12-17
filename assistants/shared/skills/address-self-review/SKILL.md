@@ -16,9 +16,9 @@ bounded selection establish edit authority. The Markdown is for people; never
 read machine fields from it.
 
 Validate every gate before changing a tracked file. For findings that remain
-valid, make the smallest authorized edits, run focused verification, and invoke
-`conduct-self-review` exactly once to write a new artifact. Report selected and
-residual work separately.
+valid, make the smallest authorized edits and run focused verification. By
+default, invoke `conduct-self-review` once to write a new artifact. A coordinated
+stack caller can request checkpoint evidence for its later independent recheck.
 
 ## When to Use
 
@@ -71,6 +71,9 @@ Accept optional `additional_standards` as defined by
 `discover-project-standards`. For an invocation from `address-stack-self-review`,
 also accept that caller's verified layer checkpoint described in step 9 and
 `standards_inventory_digest` when the index links a standards companion.
+The default `verification_mode` is `fresh_review`. Accept `checkpoint` only
+from the coordinated stack caller that owns the independent recheck of the
+restacked ranges. Use the mode from the caller's invocation.
 Accept `allow_companion_tests_and_docs` only when an authorized stack cleanup
 passes that grant for its owning layer or a standalone user explicitly grants
 it. Treat recommendations and artifact paths as candidate evidence.
@@ -316,38 +319,39 @@ in the fresh scope. Unrelated drift or an edit outside authority blocks
 completion. A failing or unavailable required check leaves the affected
 finding `unresolved` or `blocked`.
 
-### 9. Invoke one fresh self-review
+### 9. Verify the amendment and follow the selected mode
 
-After at least one selected finding has a minimal edit with complete focused
-verification, invoke `conduct-self-review` exactly once. Forward the original
-`additional_standards` selection. Use the complete current change for a
-standalone invocation.
+Proceed when at least one selected finding has a minimal edit with complete
+focused verification. For a stack layer, give `address-stack-self-review` the
+verified edit paths and tree. The stack caller owns version-control changes
+and returns the amended layer's immutable head. Confirm it belongs to the
+same layer and its tree matches the verified edited tree. If the checkpoint
+is invalid, stop verification for that layer and report its affected findings
+as unresolved with
+`verification_incomplete` in checkpoint mode or `fresh_review_incomplete`
+in fresh review mode.
 
-For a stack layer, give `address-stack-self-review` the verified edit paths
-and tree before the fresh review. The stack caller checkpoints those edits in
-the owning layer and returns its new immutable head. Compare its head tree to
-the verified edited tree and ensure it belongs to the same layer. If either
-check or the checkpoint fails, report `fresh_review_incomplete`. Otherwise
-review the explicit range from the original pinned comparison base to the new
-head, including any earlier commits in that layer. Pass the original pair's
-parent directory as `artifact_directory`. The stack caller owns version-control
-changes. In both workflows, `conduct-self-review` writes the new pair using its
-own directory preflight and persistence rules.
-
-Do not retry the invocation, edit its output, or invoke remediation on its
-findings. If it is unavailable, incomplete, or fails to persist, record
-`fresh_review_incomplete`; do not claim the remediation workflow completed.
-
-Invoke zero fresh reviews when validation blocks before editing or no selected
-finding is safely edited. Invoke exactly one otherwise.
+- In `fresh_review` mode, invoke `conduct-self-review` once. Forward the
+  original `additional_standards`. Use the complete current change for a
+  standalone invocation. For a stack layer, review the explicit range from
+  its original pinned base to the verified new head and use the original
+  pair's parent directory as `artifact_directory`. If the review fails or
+  its pair is unavailable, record `fresh_review_incomplete`. Preserve its
+  output and leave any new findings for a separate selection.
+- In `checkpoint` mode, return the layer identity, owning ref, full original
+  comparison base and amended head, exact changed paths, selected finding
+  IDs and outcomes, and focused check evidence. Record successfully edited
+  and checked findings on a verified checkpoint as `pending_recheck`. The
+  independent recheck determines their disposition on the restacked ranges.
 
 ### 10. Map final statuses
 
-Report four disjoint ordered groups:
+Report the applicable disjoint ordered groups:
 
 | Status | Meaning |
 | --- | --- |
 | `addressed` | Selected finding reproduced, received an authorized edit, passed focused verification, and is absent from adequate fresh review evidence |
+| `pending_recheck` | Checkpoint mode only. The edit and focused verification passed at the verified amendment head and await confirmation on the restacked range |
 | `unresolved` | Selected finding was not reproduced, remains after editing, or lacks complete verification |
 | `blocked` | Selected finding could not pass integrity, freshness, standards, authority, or required-tool gates |
 | `residual` | Unselected or newly reported finding in the fresh artifact |
@@ -361,8 +365,8 @@ Return:
 - new Markdown path and result ID when created;
 - exact changed paths;
 - focused verification summary;
-- addressed, unresolved, blocked, and residual finding prefixes as the
-  Markdown renders them;
+- addressed, pending recheck, unresolved, blocked, and residual finding
+  prefixes as the Markdown renders them, where applicable;
 - primary and supporting diagnostic codes; and
 - limitations.
 
