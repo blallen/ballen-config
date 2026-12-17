@@ -42,6 +42,17 @@ behavior is version-sensitive.
 Recognize workspaces from executable configuration (for example workspace
 member tables in `pyproject.toml`), not from directory guesswork.
 
+### Verification in a restricted workspace
+
+When the selected check needs a writable cache, set `UV_CACHE_DIR` to a
+writable run-local directory for that invocation. Keep the repository's
+configured command, interpreter, and locked environment. Verify the cache
+path from the checkout where the command will run and record the effective
+tool, environment, and cache location with the check evidence. If that
+environment requires an unavailable interpreter, dependency, or service,
+report which operation is unavailable. Dependency installation and network
+access follow their existing authorization.
+
 ## Policy handoff
 
 For dependency intent, groups, lockfile policy, or workspace policy, read the
