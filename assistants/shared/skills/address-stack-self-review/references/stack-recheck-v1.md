@@ -17,7 +17,7 @@ Start the report with `# Stack recheck v1` and use these sections in order:
 | `Reviewed stack` | A same-directory link to the original index, the complete `repository_identity` from `resolve-change-scope`, and all local layer records in tip-to-base order |
 | `Original findings` | Relevant original result or finding IDs and their current disposition, including issues resolved, partly addressed, open, or deliberately retained |
 | `Fix now` | The complete cleanup selection, with one `### R1`, `### R2`, and so on per selected issue, or `None.` for an empty selection |
-| `Author decisions` | Optional choices requiring author judgment, with the consequence of each supported option |
+| `Author decisions` | Choices requiring author judgment, the affected layer and action, the consequence of each option, and whether that action can proceed |
 | `Ideas and open questions` | Optional improvements, tradeoffs, and questions |
 | `Verification and limits` | What was checked against the stated pins, what the results establish, and any pending, unavailable, or unchecked evidence |
 
@@ -43,6 +43,19 @@ for the author, record the issue under **Author decisions** with the affected
 finding and verification evidence. Older reports can omit this section.
 If a legacy **Fix now** item explicitly requires the author's decision,
 record that item as blocked and continue with independently authorized items.
+
+Record decisions during the run when they can change a pending edit or
+verification step. Include answers that governed the final result and
+unresolved choices that still affect a step. Keep advisory choices visible.
+An empty **Fix now** section leaves these decisions and the verification
+limits available to the caller.
+
+For a material producer–consumer change, record the reader exercised, the
+tested code heads, input version or digest, the observed result, and any
+missing access or inputs under **Verification and limits**. Historical
+replays retain their original revisions and input pins. For post-cleanup
+or rebased ranges, refresh affected checks and link the evidence that supports
+each final finding disposition.
 
 This excerpt illustrates the distinction between a selected fix, an idea, and
 an unavailable check:

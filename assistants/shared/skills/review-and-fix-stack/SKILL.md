@@ -135,12 +135,21 @@ session matches its selected role's provider and explicit settings.
 Return the same handoff path and name the next role and provider. If the
 current session cannot take the next role, return the handoff for that role.
 
+Surface an author decision when the evidence shows that the answer changes
+an upcoming edit or verification step. Give the affected layer, dependent
+action, and consequences before asking. Continue independent authorized
+work while that action waits. Carry the answer into the affected stage
+and record any remaining advisory choices in the report.
+
 1. **Review.** Invoke `conduct-stack-self-review` with the requested stack
    and review options. Before dispatching the fixer, independently verify
    scope and standards identities from the pinned inputs with the staged
    calculator. Verify the index and current layer pins. For a serialization
    or ordering mismatch, use `conduct-stack-self-review`'s recovery path for
    the affected layers. Preserve incomplete evidence and other limitations.
+   For a changed producer–consumer contract, use the review's coverage
+   evidence to identify the affected reader and representative input.
+   Surface decisions that could change the proposed fix or replay.
 2. **Fix.** Invoke `address-stack-self-review` on that exact index with
    `verification_mode=checkpoint` and `defer_primary_import=true`. Pass the
    full `destination_base` when a base update is already authorized and
@@ -158,8 +167,12 @@ current session cannot take the next role, return the handoff for that role.
    original and restacked patches, review the follow-up edits and affected
    callers, and check whether fixes survive in higher layers. Carry forward
    prior evidence only when the relevant patch, files, standards, tools, and
-   check inputs still match. Rerun relevant tests, probes, or replays. Use
-   amendment checks as checkpoint evidence and determine original finding
+   check inputs still match. Run relevant checks and, for a material
+   contract change, the smallest representative replay through the actual
+   consumer under the existing grant. Record the code heads exercised, input
+   version or digest, result, and coverage limits. Historical replays retain
+   their original code and input pins. Use amendment checks as checkpoint
+   evidence and determine original finding
    dispositions on the verified restacked ranges. Write the compact recheck
    report defined by `address-stack-self-review`. Include evidence-backed
    cleanup items in **Fix now**, user choices in **Author decisions**, and
@@ -191,6 +204,21 @@ affected descendants, and live workspace files. Record the verified imported
 ranges or leave the isolated checkout available with its path, ranges, and
 the specific blocker.
 
+### Final findings and handoff
+
+After a verified recheck with no cleanup or after verified cleanup, record one
+current disposition per original full finding ID in the run note. Link the
+supporting recheck and cleanup evidence that applies to the final ranges.
+When their ranges move, refresh affected evidence and keep earlier results
+as history. Count those final dispositions and keep the author decisions and
+coverage limits visible even when **Fix now** is empty.
+
+Write and link the
+[verified stack handoff](../address-stack-self-review/references/stack-handoff-v1.md)
+at those final local pins. Use the authoritative checkout and its linked
+evidence. After an authorized restack, refresh the affected results and
+write a handoff at the resulting verified heads.
+
 ### Authorized base updates and publication
 
 Record the authorization and full ID of any new base. If the request arrives
@@ -218,9 +246,10 @@ draft status changes, merges, and builds each use their own authorization.
 
 ## Output
 
-Return the run handoff path, original index, and recheck report once available.
-Summarize the final branch ranges and checkout, original and cleanup finding
-dispositions, and whether the primary graph has the verified heads. Report
+Return the run note, original index, recheck report, and verified stack
+handoff once available. Summarize the final branch ranges and checkout,
+the verified finding dispositions and cleanup outcomes, and whether the
+primary graph has the verified heads. Report
 the author decisions and outstanding tests, data checks, or hosted changes
 before publication. In manual mode, identify the next provider alongside
 the resume path.
