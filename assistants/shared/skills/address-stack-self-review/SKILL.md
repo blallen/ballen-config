@@ -108,6 +108,17 @@ revalidate its checkout, order, and full base and head pins, then apply the
 restack and final verification steps. Keep the previous comparisons as
 historical evidence.
 
+## Fetch isolation
+
+Use read-only hosted metadata and the [Jujutsu fetch guidance](../using-jujutsu/reference.md)
+before fetching into a graph with local work. Check the affected tracked
+revisions, descendants, and workspace files. Use an independent graph
+containing only the selected stack and required bases if unrelated work
+could move or the affected set is uncertain. Verify its pins before
+amendment or rebase. Before import, recheck the primary pins, descendants,
+and workspace files. If the fetch or import cannot safely proceed, retain
+the verified checkout and evidence and report the affected operation.
+
 ## Evidence in an isolated checkout
 
 A new clone does not contain the project's ignored review artifacts. Before
