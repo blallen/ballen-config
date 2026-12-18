@@ -145,8 +145,10 @@ path, its final ranges, and the specific blocker.
 After standalone remediation or an authorized standalone restack, save the
 [verified stack handoff](references/stack-handoff-v1.md) beside the verified
 index in the authoritative checkout. Write it after verifying the final
-linear ranges and their evidence. Return its path relative to the original
-project root. Carry verified PR mappings and expected published heads, or
+linear ranges and their evidence. If final checks exist only in tool
+output, save their results at the final pins before linking them. Return
+the handoff path relative to the original project root. Carry verified
+PR mappings and expected published heads, or
 record the layer as local-only when that mapping is unavailable. If primary
 import is blocked, retain the verified isolated checkout and include its
 path, import status, and blocker. A coordinated amendment checkpoint feeds

@@ -29,8 +29,14 @@ Use `### Layer N` sections in the index's original tip-to-base order.
 | `PR refs` | Compact JSON with the original canonical PR identifier in `pr`, `head_repository`, `head_branch`, `base_repository`, `base_branch`, `base_tip` when observed, and `expected_head` for the previously verified published head. Use `null` for local layers without a verified hosted mapping |
 
 Current evidence establishes the final range or explicitly verifies that its
-inputs still match an earlier range. Historical evidence keeps its earlier
-code and input pins. Record unresolved verification and author decisions
+inputs still match an earlier range. When final verification exists only in
+tool output, save an exclusive digest-named Markdown result beside the index,
+using the index's timestamp and digest rules. Record each layer's full final
+base and head, checks performed, results and limits. For reused checks, link
+the earlier evidence and state which inputs were verified equivalent at the
+final range. Link this independent result with its full digest from the
+handoff. Historical evidence keeps its earlier code and input pins. Record
+unresolved verification and author decisions
 in the referenced results. The reviewed comparison base, the latest observed
 hosted base tip, and the expected hosted head each serve a different purpose.
 Copy provider refs and IDs from verified provider observations. A later
