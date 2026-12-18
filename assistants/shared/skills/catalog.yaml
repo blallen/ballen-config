@@ -97,6 +97,14 @@ skills:
       5f78cc607ad100c72f6e173bc22620bcebd6c855 informed the guarded publisher.
     portability_status: reviewed-generic
 
+  - name: publish-reviewed-stack
+    source: assistants/shared/skills/publish-reviewed-stack
+    targets: [cursor, claude-code, codex]
+    profiles: [default]
+    dependencies: [address-stack-self-review, using-jujutsu, using-github]
+    provenance: Authored for ballen-config from the reviewed stack publication design.
+    portability_status: reviewed-generic
+
   - name: prepare-review-response
     source: assistants/shared/skills/prepare-review-response
     targets: [cursor, claude-code, codex]
