@@ -71,7 +71,7 @@ skills:
     source: assistants/shared/skills/review-and-fix-stack
     targets: [cursor, claude-code, codex]
     profiles: [default]
-    dependencies: [conduct-stack-self-review, address-stack-self-review, resolve-change-scope, discover-project-standards]
+    dependencies: [conduct-stack-self-review, address-stack-self-review, resolve-change-scope, discover-project-standards, publish-reviewed-stack]
     provenance: Authored for ballen-config from the cross-provider stack review workflow.
     portability_status: reviewed-generic
 

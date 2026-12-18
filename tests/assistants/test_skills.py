@@ -92,6 +92,7 @@ _REVIEW_FOUNDATION_DEPENDENCIES: Final[dict[str, tuple[str, ...]]] = {
         "address-stack-self-review",
         "resolve-change-scope",
         "discover-project-standards",
+        "publish-reviewed-stack",
     ),
     "review-project-quality": (
         "resolve-change-scope",
