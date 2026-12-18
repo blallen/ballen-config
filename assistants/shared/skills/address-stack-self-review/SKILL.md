@@ -142,6 +142,16 @@ State whether the primary graph already holds the verified stack, import
 succeeded, or import is blocked. If blocked, include the verified isolated
 path, its final ranges, and the specific blocker.
 
+After standalone remediation or an authorized standalone restack, save the
+[verified stack handoff](references/stack-handoff-v1.md) beside the verified
+index in the authoritative checkout. Write it after verifying the final
+linear ranges and their evidence. Return its path relative to the original
+project root. Carry verified PR mappings and expected published heads, or
+record the layer as local-only when that mapping is unavailable. If primary
+import is blocked, retain the verified isolated checkout and include its
+path, import status, and blocker. A coordinated amendment checkpoint feeds
+the caller's independent recheck.
+
 ## Boundaries
 
 - Run locally and inline. Use provider reads only; publishing, opening PRs,
