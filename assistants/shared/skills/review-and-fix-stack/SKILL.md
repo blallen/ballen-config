@@ -151,9 +151,15 @@ and record any remaining advisory choices in the report.
    evidence to identify the affected reader and representative input.
    Surface decisions that could change the proposed fix or replay.
 2. **Fix.** Invoke `address-stack-self-review` on that exact index with
-   `verification_mode=checkpoint` and `defer_primary_import=true`. Pass the
-   full `destination_base` when a base update is already authorized and
-   verified. Record the pre-fix refs, per-layer checkpoint evidence, verified
+   `verification_mode=checkpoint` and `defer_primary_import=true`. For each
+   unresolved decision that affects an indexed fix, identify the dependent
+   full finding IDs and pass `deferred_findings` with their layers and
+   reason. Retain the complete index. If the dependent scope cannot be
+   separated safely, hold the affected fix work and continue independent
+   verification. Record deferrals on the original finding IDs in the run
+   note. Pass the full `destination_base` for an authorized, verified base
+   update once its dependent decisions are settled. Record the pre-fix refs,
+   per-layer checkpoint evidence, verified
    local ranges, checkout-relative artifact paths, and import status. Before
    accepting the result, verify the actual project-relative checkout and
    pins, the linear stack, and the effect on existing workspace registrations

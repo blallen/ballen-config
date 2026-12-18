@@ -37,6 +37,13 @@ recheck the final ranges. Accept `defer_primary_import=true` from that caller
 on either artifact input to keep the verified isolated checkout for the
 remaining stages.
 
+In coordinated checkpoint mode with an original index, accept
+`deferred_findings` as a list of records with the exact index `layer`,
+full `finding_id`, and pending decision `reason`. Validate each pair
+against the original index and that layer's linked finding results before
+editing. An invalid pair blocks selection. Direct use retains the complete
+verified finding selection.
+
 ## Quick Reference
 
 | Situation | Handling |
@@ -78,15 +85,18 @@ remaining stages.
    remediation. Record the checkout's actual path relative to the original
    project root. Verify that it resolves inside that root and has the same
    repository identity and pinned layer objects as the artifact.
-3. Walk the layers tip to base. For an original index, invoke
-   `address-self-review` only for an eligible layer with findings. Supply its
-   exact JSON path, all its full finding IDs, and recorded
+3. Walk the layers tip to base. For an original index, exclude the validated
+   deferred finding IDs from each layer's selection and record those outcomes
+   as deferred with their reasons. Hold dependent edits when they cannot be
+   separated safely, and continue independent verification. Invoke
+   `address-self-review` only for an eligible layer with remaining findings.
+   Supply its exact JSON path, the remaining full finding IDs, and recorded
    `additional_standards`. Forward the inventory digest when the index links
    a companion, and pass `allow_companion_tests_and_docs` for the owning layer
    under the user's stack cleanup grant. Pass the selected verification mode.
    Use the pinned range and keep the verified edit plan, outcomes, and review
-   links or checkpoint evidence. Record zero findings
-   or missing coverage for layers without an eligible selection. For a
+   links or checkpoint evidence. Distinguish layers with no findings,
+   deferred findings, and missing coverage. For a
    recheck report, record any selected item requiring an author decision
    as blocked and continue with the remaining selection. If no items remain,
    report the decisions and verified local ranges without editing. Use
