@@ -22,7 +22,7 @@ selected layer in base-to-tip publication order.
 | `Expected target` | Repository and base ref from the verified mapping |
 | `Observed head` | Full hosted PR head from readback, or `unavailable` |
 | `Observed target` | Hosted target repository and ref from readback, or `unavailable` |
-| `Base drift` | Reviewed comparison base, observed target tip, and known advance or drift, with unavailable observations identified |
+| `Base drift` | Reviewed comparison base, target tip checked before pushing, observed target tip at readback, and known advance or drift, with unavailable observations identified |
 | `Checks` | Observed head and associated check states, or `unavailable` when they cannot be bound to that head |
 | `Outcome` | `published`, `already_present`, `pending`, `blocked`, or `unverified` |
 | `Next action` | Specific issue to resolve or `none` |

@@ -53,12 +53,15 @@ $publish-reviewed-stack .reviews/self-review/<timestamp>-stack-handoff-<digest>.
    layer. Resolve which lower heads are required by the selected layers.
    Use the user's push grant for those exact destinations and updates.
 3. **Keep the reviewed base.** For an internal stack target, check the mapping
-   to the verified lower layer, which must reach the forge before its
-   dependent layer in a sequential push. For a same-ref base advance beyond
+   to the exact verified lower head. Before a dependent push, verify that
+   head on the forge or include the exact lower update in the same atomic
+   push. For a same-ref base advance beyond
    the selected stack, publish the reviewed heads when they remain
    mergeable, the relevant patch and verification inputs still support the
-   result, and repository policy permits it. Record the reviewed base and
-   observed target tip. If GitHub's verdict is for an older head, check the
+   result, and repository policy permits it. Confirm the move is an
+   ancestral advance of the previously checked target tip. A non-ancestral
+   move requires reconciliation. Record the reviewed base and checked
+   target tip. If GitHub's verdict is for an older head, check the
    reviewed candidate against the observed base in a disposable native
    repository. In Jujutsu, perform a scoped probe rebase on the selected
    changes in that graph and inspect conflict and verification effects.
@@ -68,17 +71,19 @@ $publish-reviewed-stack .reviews/self-review/<timestamp>-stack-handoff-<digest>.
    authorized base update to the restack owner for a linear rebase, affected
    checks, and a new verified handoff.
 4. **Preview and push.** Verify that the proposed refs and commit IDs match
-   the authorized selection. Check each expected hosted head and target
-   again before its update. For Jujutsu, establish the expected remote
+   the authorized selection. For Jujutsu, establish the expected remote
    tracking heads with the [fetch isolation guidance](../using-jujutsu/reference.md#check-the-graph-before-fetching).
    Use a separate transport graph with the exact verified objects and
    bookmarks when fetching could move the authoritative checkout. Recheck
    the expected tracking heads and intended local pins after fetching.
-   Inspect `jj git push --dry-run` with the explicit remote and bookmarks,
-   then use Jujutsu's tracked leases. In Git repositories, use an explicit
-   expected-head lease for rewritten refs. Push base to tip or together
-   atomically where supported. If a lower update fails, pause dependent
-   pushes.
+   Inspect `jj git push --dry-run` with the explicit remote and bookmarks.
+   After fetching and immediately before each push, read the hosted head,
+   target mapping, and full current base tip again. If the base differs from
+   the tip checked for eligibility, reassess the change and affected
+   verification before proceeding. Use Jujutsu's tracked leases or an
+   explicit expected-head lease for rewritten refs in Git. Push base to tip
+   or together atomically where supported. If a lower update fails, pause
+   dependent pushes.
 5. **Read back and report.** Read each PR's hosted head, target, and check
    state for the observed head. Record exact successful updates and any
    pending, blocked, or uncertain layers. When a push outcome is unclear,
