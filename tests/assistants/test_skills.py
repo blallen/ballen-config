@@ -46,6 +46,7 @@ _CONTENT_PLAN_SKILL_NAMES: Final[frozenset[str]] = frozenset(
         "review-python-types",
         "review-github-pull-request",
         "publish-github-review",
+        "publish-reviewed-stack",
         "prepare-review-response",
         "respond-to-github-review",
         "review-gitlab-merge-request",
@@ -91,6 +92,7 @@ _REVIEW_FOUNDATION_DEPENDENCIES: Final[dict[str, tuple[str, ...]]] = {
         "address-stack-self-review",
         "resolve-change-scope",
         "discover-project-standards",
+        "publish-reviewed-stack",
     ),
     "review-project-quality": (
         "resolve-change-scope",
@@ -115,6 +117,11 @@ _REVIEW_FOUNDATION_DEPENDENCIES: Final[dict[str, tuple[str, ...]]] = {
     "publish-github-review": (
         "using-github",
         "review-github-pull-request",
+    ),
+    "publish-reviewed-stack": (
+        "address-stack-self-review",
+        "using-jujutsu",
+        "using-github",
     ),
     "prepare-review-response": ("discover-project-standards",),
     "respond-to-github-review": (

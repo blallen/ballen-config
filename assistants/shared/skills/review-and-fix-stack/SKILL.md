@@ -242,13 +242,14 @@ current ranges without relying on it. Keep any layer whose current ownership
 is unclear unavailable for edits. Preserve the original PR identifiers in
 the compact recheck.
 
-For an authorized push, use the same verified checkout. Record expected
-hosted branch heads and PR target repositories and refs. Before pushing,
-compare fresh remote branch heads and current PR targets with those
-expectations. Reconcile any difference before proceeding. Use native lease
-protection against the expected heads for rewritten refs. After publishing,
-verify the remote heads and PR targets again. PR body edits, review replies,
-draft status changes, merges, and builds each use their own authorization.
+When the user authorizes publication, pass the final verified handoff and
+the granted destinations to `publish-reviewed-stack`. Link the returned
+publication receipt from the run note. If publication needs a base update,
+use the authorized rebase and affected-evidence checks above and return the
+new handoff to the publisher. For a partial publication of the same
+handoff, pass the prior receipt and let the publisher reconcile fresh refs.
+Use the verified handoff as the local result when the user's request ends
+with review or cleanup.
 
 ## Output
 
@@ -256,9 +257,10 @@ Return the run note, original index, recheck report, and verified stack
 handoff once available. Summarize the final branch ranges and checkout,
 the verified finding dispositions and cleanup outcomes, and whether the
 primary graph has the verified heads. Report
-the author decisions and outstanding tests, data checks, or hosted changes
-before publication. In manual mode, identify the next provider alongside
-the resume path.
+the author decisions and outstanding tests or data checks. For a publication
+attempt, link its receipt and summarize the observed hosted heads, targets,
+and check states from that receipt. In manual mode, identify the next
+provider alongside the resume path.
 
 ## Boundaries
 
@@ -284,5 +286,6 @@ the resume path.
 - `conduct-stack-self-review` writes the original stack index.
 - `address-stack-self-review` applies the original and recheck selections and
   verifies a linear local stack.
+- `publish-reviewed-stack` publishes the verified final handoff when authorized.
 - `resolve-change-scope` and `discover-project-standards` validate the
   follow-up comparison and standards.

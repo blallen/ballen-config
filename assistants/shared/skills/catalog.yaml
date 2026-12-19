@@ -71,7 +71,7 @@ skills:
     source: assistants/shared/skills/review-and-fix-stack
     targets: [cursor, claude-code, codex]
     profiles: [default]
-    dependencies: [conduct-stack-self-review, address-stack-self-review, resolve-change-scope, discover-project-standards]
+    dependencies: [conduct-stack-self-review, address-stack-self-review, resolve-change-scope, discover-project-standards, publish-reviewed-stack]
     provenance: Authored for ballen-config from the cross-provider stack review workflow.
     portability_status: reviewed-generic
 
@@ -95,6 +95,14 @@ skills:
       Authored for ballen-config under the approved forge review and response
       design; Plato posting helpers at commit
       5f78cc607ad100c72f6e173bc22620bcebd6c855 informed the guarded publisher.
+    portability_status: reviewed-generic
+
+  - name: publish-reviewed-stack
+    source: assistants/shared/skills/publish-reviewed-stack
+    targets: [cursor, claude-code, codex]
+    profiles: [default]
+    dependencies: [address-stack-self-review, using-jujutsu, using-github]
+    provenance: Authored for ballen-config from the reviewed stack publication design.
     portability_status: reviewed-generic
 
   - name: prepare-review-response
