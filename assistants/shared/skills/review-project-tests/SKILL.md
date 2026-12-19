@@ -80,6 +80,11 @@ the selected change. Include observable:
 - asynchronous collaboration; and
 - regressions named by the change or its existing tests.
 
+For a changed output format, schema, or option, identify the producer, the
+actual reader entry point, and any supported older input. Establish which
+field, file, or option the reader consumes before attributing a
+compatibility gap to that boundary.
+
 Do not infer behavior solely from filenames, mirrored directory layouts, test
 names, or coverage percentages. For a test-only scope, identify the behavior
 each changed test claims to protect and record any source-inspection
@@ -90,6 +95,14 @@ limitation.
 Map each changed behavior to the smallest relevant unit, integration, or
 end-to-end evidence. Inspect changed tests and unchanged nearby tests when
 needed to determine whether coverage already exists, overlaps, or regresses.
+
+For material producer–consumer changes, look for the smallest representative
+replay through the reader's actual entry point. Use an available pinned
+input or a faithful fixture. Include current and legacy inputs when the
+change promises compatibility. A producer-only test establishes producer
+behavior. Report a material gap on the layer that changed the contract,
+with the reader and specific input case affected. Verify any external
+consumer within the run's grant and leave proposed edits with its owner.
 
 Record a coverage gap when material changed behavior has no meaningful test or
 when deleted tests remove its only protection. Do not require one test file per
@@ -245,6 +258,11 @@ coverage. Preserve limitations such as partial diff content, unavailable
 source, missing command evidence, nondeterministic opt-in tests, or an
 unreviewable generated artifact.
 
+For consumer checks, record the reader code revision, input version or
+digest, and observed result when available. Record unavailable inputs or
+access as coverage limits. Match prior replay evidence to the revisions and
+inputs it actually exercised.
+
 Record every required check below in coverage whenever this specialist is
 applicable. A missing or non-completed required check makes the result at
 least `incomplete`; an unavailable or blocked check keeps its stronger
@@ -284,6 +302,10 @@ when the review boundary or evidence is untrustworthy, actionable for material
 corrections, and advisory for optional clarity or maintainability.
 
 ### 10. Normalize the common result
+
+When the owning test file is known, name its exact repository-relative path
+in the remediation and describe the regression case it needs. Include this
+location when the test file is outside the reviewed diff.
 
 Return exactly one v1 review-result envelope for `review-project-tests`. Use
 stable finding IDs from the shared contract and preserve canonical ordering.

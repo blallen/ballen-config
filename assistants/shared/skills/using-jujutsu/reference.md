@@ -2,6 +2,23 @@
 
 This file holds the heavier `jj` guidance that does not need to load in every session.
 
+## Check the graph before fetching
+
+A tracked bookmark rewrite can move local descendants during
+`jj git fetch`, including when `--branch` names a single ref. Read the
+hosted refs before fetching into a graph with local work. Resolve the
+affected tracked revisions and inspect their descendants with
+`jj --ignore-working-copy log -r '<tracked-commit>::'`. Use
+`jj --ignore-working-copy workspace list` and inspect the relevant live
+workspace files when establishing which work is affected.
+
+If a fetch could reach unrelated work or the affected set is uncertain,
+use a separate graph. Clone only the selected branches and required
+bases, for example with `jj git clone --branch <selected-branch>
+--branch <base-branch> <remote> <checkout>`. Check the fetched pins and
+local graph before proceeding. The fetch and rebase examples below assume
+this check has established a safe checkout.
+
 ## Daily Workflows
 
 ### Sync local branch to remote

@@ -243,14 +243,15 @@ cannot support a clean review verdict.
 
 ### Workspace fingerprint
 
-Hash one canonical object containing:
+Hash an object with exactly these keys:
 
-- `source`;
-- request `mode`;
-- sorted full base identity values;
-- sorted change entries, including content digests;
-- diff coverage; and
-- no diagnostic prose or local path.
+| Key | Value |
+| --- | --- |
+| `source` | Scope source |
+| `mode` | `request.mode` |
+| `base_identities` | Sorted full resolved base ID values |
+| `changes` | Sorted full change entries, including content digests |
+| `diff_coverage` | The scope's `coverage` object |
 
 When capture drift or missing evidence prevents a trustworthy fingerprint, use
 `null`.
@@ -261,12 +262,15 @@ Hash one canonical object containing:
 
 - `contract_version`;
 - `source`;
-- request `mode`;
-- repository-identity `state` and `value`;
-- comparison kind, base identities, target identity, and resolved selector;
-- workspace fingerprint;
-- reviewable-diff digest; and
-- coverage.
+- `mode` copied from `request.mode`;
+- `repository_identity` with just `state` and `value`;
+- `comparison` with kind, base identities, target identity, and resolved selector;
+- `workspace_fingerprint`;
+- `diff_digest` copied from `reviewable_diff.digest`; and
+- `coverage` copied from the scope.
+
+The bundled `scripts/review_identity.py` calculates these two identities
+and checks them against the existing v1 vectors.
 
 Do not include status, diagnostic prose, timestamps, raw diff content, or
 command-output ordering. Those values describe handling or presentation rather

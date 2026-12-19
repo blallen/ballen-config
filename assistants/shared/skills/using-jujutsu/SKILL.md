@@ -28,8 +28,9 @@ If the task needs independent repo-global state for multiple agents or risky his
 
 ## Common Commands
 
-- Status: `jj status | cat`
-- Diff working copy: `jj diff`
+- Live working-copy status: `jj status | cat`
+- Live working-copy diff: `jj diff`
+- Diff pinned commits: `jj --ignore-working-copy diff --from <base-id> --to <head-id>`
 - Diff summary: `jj diff --summary`
 - Log: `jj log | cat`
 - Show current change: `jj show | cat`
@@ -38,6 +39,7 @@ If the task needs independent repo-global state for multiple agents or risky his
 - List workspaces: `jj workspace list | cat`
 - Start a follow-up working copy: `jj new`
 - Squash current change: `jj squash`
+- Amend from a run-owned fix without an editor: `jj squash --from <fix> --into <owning-change> -m "<message>"`
 - Undo last operation: `jj undo`
 
 ## Describe Workflow
@@ -59,6 +61,13 @@ When the user asks for a commit message or change description:
 
 ## Safety Notes
 
+- Live commands may snapshot files and synchronize colocated Git metadata.
+  For read-only inspection of pinned objects, use `--ignore-working-copy`
+  for both the graph lookup and the diff. Use ordinary live status when the
+  task requires the current on-disk changes.
+- Before amending, verify the owning change, exact edit paths, and affected
+  descendants. Provide the intended description with `-m` if squashing would
+  open an editor. Verify the owning change ID and resulting diff afterward.
 - Do not switch to `git` unless the user explicitly asks.
 - If you are already inside a Git worktree, confirm `jj workspace list | cat` shows that checkout before trusting workspace-local `jj` state.
 - Be cautious with `jj bookmark move --allow-backwards`, `jj abandon`, and rebases of pushed work.

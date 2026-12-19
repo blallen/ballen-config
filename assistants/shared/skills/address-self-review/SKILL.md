@@ -33,7 +33,7 @@ Use this skill when:
 Do not use it to:
 
 - choose an artifact by recency, glob, or directory search;
-- fix every finding or every related issue;
+- infer a finding selection from prose such as "all" or "related";
 - address Markdown findings without their valid v1 JSON;
 - repair stale, ambiguous, or identity-unavailable work;
 - perform opportunistic cleanup;
@@ -67,6 +67,14 @@ Require:
    never both; and
 3. the repository containing the still-matching change.
 
+Accept optional `additional_standards` as defined by
+`discover-project-standards`. For an invocation from `address-stack-self-review`,
+also accept that caller's verified layer checkpoint described in step 9 and
+`standards_inventory_digest` when the index links a standards companion.
+Accept `allow_companion_tests_and_docs` only when an authorized stack cleanup
+passes that grant for its owning layer or a standalone user explicitly grants
+it. Treat recommendations and artifact paths as candidate evidence.
+
 The artifact path must normalize inside the repository and name one existing
 regular file ending in `.json` or `.md`. Derive the stem and require both
 `<stem>.json` and `<stem>.md` to exist as regular files in the same
@@ -75,7 +83,8 @@ every containment check to both files, including the derived sibling: reject
 absolute paths, `..` traversal, symlinks escaping the repository,
 directories, globs, other extensions, and implicit "latest" selection. The
 pair may be ignored and untracked; never require or cause it to be tracked.
-Read and validate only the JSON file.
+Use the JSON for review evidence. A standards companion link in the Markdown
+can identify a required file and its expected digest.
 
 Each `finding_ids` entry is a full finding ID or a prefix of at least 12
 lowercase hexadecimal characters, as the Markdown renders it. Every entry must
@@ -134,6 +143,12 @@ Invoke `resolve-change-scope` once for the artifact's immutable explicit
 comparison. Do not trust movable bookmark names or the current working-copy
 change ID as endpoint identity.
 
+Use the same staged or installed `review_identity.py` calculator as review
+to derive the exact identities from the captured scope and validate the
+inventory. Compare the calculated identities with the artifact rather than
+recreating the hash material in a separate fixer script. Keep the gate on
+the live checkout and immutable comparison.
+
 Independently resolve the current repository identity. Both persisted and
 current identities must be `complete`, path-free, and equal. An unavailable
 identity blocks with `repository_identity_unavailable`; unequal identities
@@ -186,9 +201,20 @@ editing.
 
 ### 4. Rediscover relevant standards
 
-Invoke `discover-project-standards` once. Build its stable identity from the
-same ordered sources and repository-selected tool configuration used by the
-review.
+For a companion linked by the index or Markdown, require the exact
+same-directory `<stem>-standards.json` and verify its full file digest. For a
+standalone pair, look for that same basename and validate it when present.
+Apply the review
+artifact contract's containment and digest checks, and validate its bindings
+against the JSON result. Recompute both references from the companion's
+canonical inputs. Ignore unrelated inventories in the directory.
+
+Invoke `discover-project-standards` once with the pinned
+`additional_standards`. Reproduce the local source and tool configuration
+digests against the reviewed checkout. Require the resulting inventory to
+agree with the bound companion when supplied. A legacy pair proceeds through
+the existing identity comparison using the available evidence. Identify any
+missing inputs that prevent successful reproduction.
 
 Require equality with `standards_inventory_ref`. A changed relevant source,
 new conflict, unreadable required source, or incomplete identity blocks with
@@ -221,16 +247,10 @@ A self-consistently rehashed but incorrect location that remains structurally
 in scope is not distinguishable by hashes alone. It must fail independent
 evidence reproduction with `finding_evidence_not_reproduced`.
 
-The authorized path set is exactly the sorted non-null paths of the selected
-findings. A repository-wide finding with `path: null` grants no automatic edit
-authority. Recommendation prose, contributors, shared category, and adjacent
-failures do not grant extra paths.
-
-Before editing, write a bounded plan containing selected IDs, reproduced
-evidence, exact paths, intended edits, and focused verification. Every planned
-path must be within the authorized set. Any extra path, unrelated same-file
-cleanup, generated update, ignore-rule change, or suppression blocks with
-`remediation_broader_than_finding` and requires new explicit user authority.
+The authorized path set starts with the sorted non-null paths of the selected
+findings. A repository-wide finding with `path: null` needs an identified
+owning change and explicit edit scope. Review recommendations can identify
+candidate companion files for the fixer's verification.
 
 ### 6. Reproduce each finding independently
 
@@ -247,6 +267,25 @@ If evidence no longer reproduces, record the finding as `unresolved` with
 `finding_evidence_not_reproduced` and do not edit for it. Unavailable required
 evidence is `blocked`. Continue only for independently reproduced findings
 whose complete edit plan remains authorized.
+
+Before editing, write a bounded plan with selected IDs, reproduced evidence,
+exact paths, intended edits, and focused verification. With
+`allow_companion_tests_and_docs`, add a companion file only when all these
+conditions hold:
+
+- It is a repository-relative test or documentation file directly required
+  to remedy or verify the reproduced finding in its owning layer. Record its
+  exact path, role, owner, finding ID, and reason.
+- The file is contained in the owning checkout and its live state matches the
+  pinned tree, including the verified absence of a proposed new file.
+- The edit can be made in that layer without changing work owned by another
+  layer or workspace.
+
+Keep this path list separate from the immutable reviewed comparison. Shared
+production paths, configuration, generated outputs, unrelated cleanup, and
+other-layer changes outside the grant require their own explicit authority.
+Use `remediation_broader_than_finding` for an edit outside the authorized plan.
+Recheck pinned refs and live files after reproduction and before edits.
 
 ### 7. Apply minimal selected edits
 
@@ -271,17 +310,29 @@ Run the repository-selected focused checks that prove each edit and its
 immediate integration boundary. Record exact provenance, selected scope,
 completion, and concise evidence.
 
-Re-resolve the edited path inventory after verification. Unrelated drift or an
-edit outside authority blocks completion. A failing or unavailable required
-check leaves the affected finding `unresolved` or `blocked`; never label it
-addressed on source inspection alone.
+Re-resolve the edited path inventory after verification and compare the
+actual delta with the verified edit plan. Retain authorized companion paths
+in the fresh scope. Unrelated drift or an edit outside authority blocks
+completion. A failing or unavailable required check leaves the affected
+finding `unresolved` or `blocked`.
 
 ### 9. Invoke one fresh self-review
 
 After at least one selected finding has a minimal edit with complete focused
-verification, invoke `conduct-self-review` exactly once on the complete current
-change. It writes a new ignored artifact pair using its own preflight and
-persistence rules.
+verification, invoke `conduct-self-review` exactly once. Forward the original
+`additional_standards` selection. Use the complete current change for a
+standalone invocation.
+
+For a stack layer, give `address-stack-self-review` the verified edit paths
+and tree before the fresh review. The stack caller checkpoints those edits in
+the owning layer and returns its new immutable head. Compare its head tree to
+the verified edited tree and ensure it belongs to the same layer. If either
+check or the checkpoint fails, report `fresh_review_incomplete`. Otherwise
+review the explicit range from the original pinned comparison base to the new
+head, including any earlier commits in that layer. Pass the original pair's
+parent directory as `artifact_directory`. The stack caller owns version-control
+changes. In both workflows, `conduct-self-review` writes the new pair using its
+own directory preflight and persistence rules.
 
 Do not retry the invocation, edit its output, or invoke remediation on its
 findings. If it is unavailable, incomplete, or fails to persist, record
